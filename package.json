@@ -1,0 +1,46 @@
+{
+  "name": "tymfelt-prototype",
+  "version": "0.1.0",
+  "private": true,
+  "main": "index.ts",
+  "scripts": {
+    "start": "EXPO_NO_TELEMETRY=1 expo start --localhost",
+    "iphone": "EXPO_NO_TELEMETRY=1 expo start --lan",
+    "web": "EXPO_NO_TELEMETRY=1 expo start --web --localhost",
+    "ios": "EXPO_NO_TELEMETRY=1 expo run:ios",
+    "test": "node --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run test && npm run typecheck",
+    "export:local": "EXPO_NO_TELEMETRY=1 expo export --platform web"
+  },
+  "dependencies": {
+    "@expo-google-fonts/inter": "^0.4.2",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "@react-native-community/datetimepicker": "9.2.1",
+    "@react-native-community/slider": "5.2.1",
+    "expo": "58.1.1",
+    "expo-file-system": "~58.0.16",
+    "expo-font": "~58.0.12",
+    "expo-image": "~58.0.19",
+    "expo-notifications": "~58.1.11",
+    "expo-sharing": "~58.0.24",
+    "expo-status-bar": "~58.0.5",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-web": "~0.21.4"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "@types/react": "^19.2.2",
+    "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "minimatch": "^11.0.8"
+  },
+  "type": "module"
+}

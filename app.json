@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "Tymfelt Prototype",
+    "slug": "tymfelt-private-prototype",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "scheme": "tymfelt-prototype",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.tymfelt.prototype",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "web": {
+      "bundler": "metro"
+    },
+    "updates": {
+      "enabled": false
+    },
+    "plugins": [
+      "expo-font",
+      "expo-notifications"
+    ]
+  }
+}
