@@ -1,28 +1,24 @@
-# Tymfelt — private iPhone prototype
+# TYMFELT — browser prototype
 
-> Upload status (December 7, 2026): This GitHub copy is incomplete. The complete tested prototype is saved locally, but src/, assets/, tests/, and docs/ have not yet uploaded because of access and upload-tool failures. Do not run this checkout until those folders are present.
+December 10, 2026. A separate continuation of the complete December 7 local Expo prototype. The original local application and `Jumbo-CC/tymfelt-iphone-prototype` remain unchanged. GitHub was inspected and still lacks `src/`, assets, tests and docs; this project reuses the complete local source instead.
 
-No public deployment is enabled. The existing Tymfelt project was not changed.
+The user approved a public GitHub Pages preview on December 10, 2026. `Jumbo-CC/tymfelt-preview` contains only compiled web assets, with no source maps, editable source, product documentation, or personal activity records. The source and product documentation are maintained separately in the private `Jumbo-CC/tymfelt-iphone-prototype` repository on `preview/dec-10-product-update`. The original main branch is unchanged. Public browser JavaScript is downloadable, as with any static web app.
 
-## Prototype
+Tracking data stays in that browser's local storage, independent on every device and browser. No activity data or secrets are included in the build.
 
-Built from the new [Figma design](https://www.figma.com/design/xoxQKjH4Uieg3OiPmVJ9FC/Time-tracking-app?node-id=105-7053) with Expo SDK 58, React Native, and TypeScript for a future native iOS release. Data stays on the device.
+## Run and check
 
-Includes start/pause/resume/stop tracking, manual activities, categories, notes, tags, feelings, history, search, editing, CSV export, and daily reflection and summaries.
+Use the lockfile and Node 24-compatible runtime. Run `npm ci`, `npm run check`, then `npm run export:local`. Serve `dist/` with a static server. The Expo baseUrl is `/tymfelt-preview` for GitHub Pages. Publish `dist/` plus `.nojekyll` to the build-only repository.
 
-## Private testing
+## Implemented
 
-Use the complete local source delivered in the Codex chat until upload is completed. With Node.js 24 LTS and npm, run these commands from that full source folder:
+- One-tap recent/frequent/all activity picker; only one active timer; timestamp-based pause/resume, reload recovery, stop-and-save before optional reflection.
+- In-app 25-minute check-in with continue, pause and stop. Optional independent Satisfaction, Energy and Engagement ratings from 1–5; unselected values stay null.
+- Categories and colors from the consolidated reference, including optional Spirituality; activity creation, rename, archive/restore and merge retain historical time and ratings.
+- Searchable history, editable manual timestamps, notes, deletion confirmation, CSV export, serialized storage writes and explicit write/read failures.
+- Day/Week/Month Life shape, Life experience and category-time radar; daily and weekly Life rhythm plus a provisional monthly daily-row view.
+- Local Inter fonts, original Figma timer/nav/search artwork, charcoal surfaces and orange controls. Smiling clock mark follows the reconstruction supplied in the preceding chat; final brand asset remains open.
 
-```sh
-npm ci
-npm run web
-```
+Read [PRODUCT.md](docs/PRODUCT.md) for consolidated decisions, [DECISIONS.md](docs/DECISIONS.md) for temporary assumptions, and [TESTING.md](docs/TESTING.md) for actual verification and limitations.
 
-The browser preview runs only on localhost. For a real iPhone on the same trusted Wi-Fi, run `npm run iphone` and open its QR code in a compatible Expo Go installation. The installed Expo Go version must support SDK 58. If it does not, install full Xcode and use `npx expo run:ios --device` with your signing team. Do not use a public tunnel.
-
-## Validation
-
-The complete local source passed 28 automated tests, TypeScript checks, and web and iOS JavaScript/Hermes bundle exports. Browser flows were exercised at an iPhone-sized viewport. An iOS bundle export is not an Xcode build or physical-device test. Native notifications, signing, and installation still need an actual iPhone and Xcode.
-
-No cloud database, analytics, public hosting workflow, or automatic over-the-air updates are configured. No App Store or TestFlight submission has been made.
+The new storage key is `tymfelt.preview.v2`. This does not migrate or overwrite `tymfelt.prototype.v1`. Export CSV before clearing browser storage. CSV is a records export, not a full app backup/restore. Use one open editing tab per browser; cross-tab synchronization is not implemented.

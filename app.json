@@ -22,6 +22,9 @@
     "plugins": [
       "expo-font",
       "expo-notifications"
-    ]
+    ],
+    "experiments": {
+      "baseUrl": "/tymfelt-preview"
+    }
   }
 }
