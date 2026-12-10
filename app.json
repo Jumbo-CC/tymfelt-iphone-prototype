@@ -24,7 +24,7 @@
       "expo-notifications"
     ],
     "experiments": {
-      "baseUrl": "/tymfelt-preview"
+      "baseUrl": "/tymfelt-iphone-prototype"
     }
   }
 }

@@ -2,13 +2,15 @@
 
 December 10, 2026. A separate continuation of the complete December 7 local Expo prototype. The original local application and `Jumbo-CC/tymfelt-iphone-prototype` remain unchanged. GitHub was inspected and still lacks `src/`, assets, tests and docs; this project reuses the complete local source instead.
 
-The user approved a public GitHub Pages preview on December 10, 2026. `Jumbo-CC/tymfelt-preview` contains only compiled web assets, with no source maps, editable source, product documentation, or personal activity records. The source and product documentation are maintained separately in the private `Jumbo-CC/tymfelt-iphone-prototype` repository on `preview/dec-10-product-update`. The original main branch is unchanged. Public browser JavaScript is downloadable, as with any static web app.
+The user approved a public GitHub Pages preview on December 10, 2026 and chose the existing `Jumbo-CC/tymfelt-iphone-prototype` repository. The `gh-pages` branch contains compiled web assets, without source maps or personal activity records. Editable source and product documentation live on `preview/dec-10-product-update`; the original `main` branch is unchanged. Repository visibility is controlled by the user; making it public also exposes source branches and history.
+
+Preview address after Pages deployment: https://jumbo-cc.github.io/tymfelt-iphone-prototype/
 
 Tracking data stays in that browser's local storage, independent on every device and browser. No activity data or secrets are included in the build.
 
 ## Run and check
 
-Use the lockfile and Node 24-compatible runtime. Run `npm ci`, `npm run check`, then `npm run export:local`. Serve `dist/` with a static server. The Expo baseUrl is `/tymfelt-preview` for GitHub Pages. Publish `dist/` plus `.nojekyll` to the build-only repository.
+Use the lockfile and Node 24-compatible runtime. Run `npm ci`, `npm run check`, then `npm run export:local`. Serve `dist/` with a static server. The Expo baseUrl is `/tymfelt-iphone-prototype` for GitHub Pages. Publish `dist/` plus `.nojekyll` to the `gh-pages` branch.
 
 ## Implemented
 
