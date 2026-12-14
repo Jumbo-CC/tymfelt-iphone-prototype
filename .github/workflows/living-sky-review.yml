@@ -1,7 +1,7 @@
 name: Living Sky review build
 on:
   push:
-    branches: [preview/dec-14-living-sky]
+    branches: [preview/dec-14-living-sky, staging]
   workflow_dispatch:
 permissions:
   contents: read

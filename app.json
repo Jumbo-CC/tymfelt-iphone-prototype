@@ -22,9 +22,6 @@
     "plugins": [
       "expo-font",
       "expo-notifications"
-    ],
-    "experiments": {
-      "baseUrl": "/tymfelt-iphone-prototype"
-    }
+    ]
   }
 }
