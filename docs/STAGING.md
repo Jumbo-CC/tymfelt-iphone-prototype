@@ -1,14 +1,5 @@
-# Cloudflare staging (review only)
+# Cloudflare Workers staging only
 
-This branch targets a standalone root-hosted Pages site, separate from any public release. The previous GitHub Pages subpath setting is intentionally removed here; native iOS bundle identity is unchanged.
+Create a separate Worker named tymfelt-staging. Connect the existing Worker to GitHub in Settings > Builds, selecting staging as the deployment branch. Keep main and the live app unchanged. Build command: npm run check && npm run export:local. Deploy command: npx wrangler deploy. Set NODE_VERSION=24, TZ=America/Los_Angeles. Disable other branch previews initially. Use a dedicated build token or Cloudflare-managed token, never commit credentials. Root directory: /. Wrangler serves the Expo dist directory with SPA fallback. Do not attach production domains. Native iOS configuration unchanged.
 
-Cloudflare Pages new project: tymfelt-staging (subject to name availability).
-Repository: Jumbo-CC/tymfelt-iphone-prototype.
-Cloudflare production branch for this **staging-only project**: staging (not the app's production environment).
-Framework preset: None. Root: repository root. Node version: 24 (NODE_VERSION=24).
-Build command: npm run check && npm run export:local
-Output directory: dist.
-Use TZ=America/Los_Angeles for consistent timer tests if desired.
-Do not attach existing production custom domains. Disable other branch builds unless explicitly wanted.
-
-Verify the deployed commit, actual root URL, timer, star illumination, pause/resume, persistence and mobile layout before reporting readiness. This configuration does not create a Cloudflare project. No hosting credentials belong in the repository.
+Verify build result, commit, actual URL, mobile layout, core interactions and persistence before reporting readiness.
