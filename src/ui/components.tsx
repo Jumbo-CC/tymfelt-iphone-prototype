@@ -5,7 +5,7 @@ import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { artwork } from './artwork';
 
-export const colors = { bg: '#121212', surface: '#1E1E1E', field: '#303030', line: '#383838', text: '#F5F5F7', muted: '#A1A1A6', orange: '#FF9F0A', selected: '#303030', red: '#FF453A', green: '#4CDB6C' };
+export const colors = { bg: '#121110', surface: '#1C1C1E', field: '#38383A', line: '#38383A', text: '#F5F5F7', muted: '#A0A0A8', orange: '#FF9F0A', selected: '#38383A', red: '#FF453A', green: '#4CDB6C' };
 export const fonts = { timer: 'Inter_200ExtraLight', regular: 'Inter_400Regular', medium: 'Inter_500Medium', semibold: 'Inter_600SemiBold', bold: 'Inter_700Bold' };
 export function T({ style, ...props }: TextProps) { return <Text {...props} style={[styles.text, style]} />; }
 export function Button({ title, onPress, secondary = false, danger = false, disabled = false, accessibilityLabel }: { accessibilityLabel?:string; title: string; onPress: () => void; secondary?: boolean; danger?: boolean; disabled?: boolean }) {
@@ -38,7 +38,7 @@ export function ErrorText({ message }: {message:string}) { return message ? <T a
 export const styles=StyleSheet.create({
   text:{fontFamily:fonts.regular,fontSize:16,color:colors.text},
   label:{fontFamily:fonts.semibold,fontSize:14},
-  title:{fontFamily:fonts.bold,fontSize:30},
+  title:{fontFamily:fonts.bold,fontSize:32},
   input:{backgroundColor:colors.field,color:colors.text,borderRadius:12,paddingHorizontal:14,paddingVertical:14,minHeight:48,fontFamily:fonts.regular,fontSize:15},
   button:{minHeight:52,borderRadius:14,backgroundColor:colors.orange,alignItems:'center',justifyContent:'center',paddingHorizontal:14,paddingVertical:14},
   row:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},
