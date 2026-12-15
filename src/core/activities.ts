@@ -4,7 +4,7 @@ import type { Entry, TimerState } from './timer.ts';
 export const categories = [
   { name: 'Health & fitness', color: '#55C99A' },
   { name: 'Daily living', color: '#96969F' },
-  { name: 'Productive', color: '#8ACBFA' },
+  { name: 'Productive', color: '#0A84FF' },
   { name: 'Relationships', color: '#F29CB7' },
   { name: 'Leisure', color: '#FFDB4D' },
   { name: 'Rest & sleep', color: '#B1A0E5' },
