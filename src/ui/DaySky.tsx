@@ -24,7 +24,7 @@ function skySVG(stars:Star[],elapsed:number,focus:Star|null){
   }).join('');
   const rings=elapsed===0?'':[85,98,135,169,188].map(r=>'<circle cx="200" cy="200" r="'+r+'" fill="none" stroke="#B4B4B8" stroke-opacity=".24" stroke-width=".6"/>').join('');
   
-  return '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400"><rect width="400" height="400" fill="#121212"/>'+rings+circles+'</svg>';
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400"><rect width="400" height="400" fill="#121110"/>'+rings+circles+'</svg>';
 }
 
 export default function DaySky({state,day,now,compact=false,children}:{state:AppState;day:Date;now:number;compact?:boolean;children?:React.ReactNode}){
