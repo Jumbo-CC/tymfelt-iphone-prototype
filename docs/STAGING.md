@@ -6,3 +6,5 @@ Verify build result, commit, actual URL, mobile layout, core interactions and pe
 
 ## First connected deployment
 2026-12-14: GitHub CI run 49424315324 passed for d45aeb71. The staging Worker was connected after that build; a documentation-only push triggers the first connected Cloudflare build. Dashboard deployment and browser checks are still required.
+
+2026-12-14: Cloudflare disconnected-account warning cleared after repository authorization. Trigger a new staging build; deployment and interactive QA remain unverified.
