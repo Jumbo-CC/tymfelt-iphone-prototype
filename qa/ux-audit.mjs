@@ -15,9 +15,8 @@ for(const width of [320,390,430]){
     await page.getByRole('button',{name:'Start activity',exact:true}).waitFor({timeout:30000});
     await page.screenshot({path:'qa-results/'+width+'-ready.png',fullPage:true});
     await check('ready screen fits viewport',async()=>assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)));
-    await check('start opens activity picker and starts selected activity',async()=>{
+    await check('start immediately starts timer',async()=>{
       await page.getByRole('button',{name:'Start activity',exact:true}).click();
-      await page.getByRole('button',{name:'Start Reading',exact:true}).first().click();
       await page.getByRole('button',{name:'Pause',exact:true}).waitFor();
     });
     await page.screenshot({path:'qa-results/'+width+'-running.png',fullPage:true});
@@ -32,8 +31,10 @@ for(const width of [320,390,430]){
     await check('stop saves and offers optional reflection',async()=>{
       await page.waitForTimeout(1200);
       await page.getByRole('button',{name:'Stop',exact:true}).click();
-      await page.getByText('Saved · Reading',{exact:true}).waitFor();
-      await page.getByRole('button',{name:'Details & reflection',exact:true}).waitFor();
+      await page.getByText('TIME LOGGED',{exact:true}).waitFor();
+      await page.getByRole('textbox',{name:'What did you do?'}).fill('Reading');
+      await page.getByRole('button',{name:'Productive',exact:true}).click();
+      await page.getByRole('button',{name:'Save activity',exact:true}).click();
       await page.getByRole('button',{name:'Start activity',exact:true}).waitFor();
     });
     await check('activity history and editor',async()=>{
