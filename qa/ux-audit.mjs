@@ -16,8 +16,12 @@ for(const width of [320,390,430]){
     await page.screenshot({path:'qa-results/'+width+'-ready.png',fullPage:true});
     await check('ready screen fits viewport',async()=>assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)));
     await check('start immediately starts timer',async()=>{
-      await page.getByRole('button',{name:'Start activity',exact:true}).click();
+      await page.getByRole('button',{name:'Start activity',exact:true}).tap();
       await page.getByRole('button',{name:'Pause',exact:true}).waitFor();
+      const clock=page.getByLabel('Elapsed time',{exact:true});
+      const before=await clock.innerText();
+      await page.waitForTimeout(2200);
+      assert.notEqual(await clock.innerText(),before,'Running stopwatch digits must advance after tapping Start Now');
     });
     await page.screenshot({path:'qa-results/'+width+'-running.png',fullPage:true});
     await check('pause/resume and active timer persistence',async()=>{
