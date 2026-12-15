@@ -26,10 +26,7 @@ function dateHeading(day: Date, today: Date) {
 
 export default function ActivitiesPage({ state, today, query, onQueryChange, onEdit, onExport, onOptions, onAdd, busy, error }: Props) {
   const groups = useMemo(() => activityGroups(state, query), [state, query]);
-  return <View>
-    <View style={s.optionsRow}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Prototype options" onPress={onOptions} style={s.options}><Art name="more"/></Pressable>
-    </View>
+  return <View style={{paddingTop:48}}>
     <View style={s.headingRow}>
       <T accessibilityRole="header" style={s.title}>Activities</T>
       <Pressable accessibilityRole="button" accessibilityLabel="Export" disabled={busy} onPress={onExport} style={({pressed}) => [s.export, (pressed || busy) && {opacity: .55}]}><T style={s.exportText}>Export</T></Pressable>
@@ -40,7 +37,7 @@ export default function ActivitiesPage({ state, today, query, onQueryChange, onE
       <TextInput accessibilityLabel="Search activities" placeholder="Search activities" placeholderTextColor="#98989F" selectionColor={colors.orange} value={query} onChangeText={onQueryChange} style={s.searchInput}/>
       {!!query && <Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => onQueryChange('')} style={s.clear}><T style={s.clearText}>×</T></Pressable>}
     </View>
-    <View style={{marginTop:8,alignItems:'flex-start'}}><Button secondary title="Add past activity" onPress={onAdd}/></View>
+
     {!!error && <View style={{marginTop:16}}><ErrorText message={error}/></View>}
     <View style={s.groups}>
       {groups.map(group => <View key={group.key}>
@@ -65,7 +62,7 @@ export default function ActivitiesPage({ state, today, query, onQueryChange, onE
       </View>)}
       {groups.length === 0 && <T style={s.empty}>{query.trim() ? 'No activities match your search.' : 'No activities logged yet. Start tracking or add a past activity.'}</T>}
     </View>
-    
+    <View style={{marginTop:24,alignItems:'flex-start'}}><Button secondary title="Add past activity" onPress={onAdd}/><Button secondary title="Manage activities" onPress={onOptions}/></View>
   </View>;
 }
 
@@ -81,7 +78,7 @@ const s = StyleSheet.create({
   searchInput:{flex:1,minWidth:0,minHeight:46,paddingVertical:10,fontSize:15,fontFamily:fonts.regular,color:colors.text},
   clear:{width:36,minHeight:44,alignItems:'center',justifyContent:'center'},
   clearText:{fontSize:22,color:'#98989F'},
-  groups:{marginTop:12,gap:24},
+  groups:{marginTop:25,gap:24},
   date:{fontSize:15,lineHeight:20,color:colors.muted,marginLeft:5,marginBottom:9},
   card:{backgroundColor:colors.surface,borderRadius:10,overflow:'hidden'},
   row:{minHeight:69,paddingVertical:13,paddingLeft:15,paddingRight:15,flexDirection:'row',alignItems:'center',gap:16},
