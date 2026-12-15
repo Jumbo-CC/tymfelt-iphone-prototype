@@ -1,2 +1,4 @@
 # Integrated Track review
 Preserves Track / Activities / Summary, Inter font families, original orange, category palette and existing timer/storage semantics. Neutral charcoal surfaces reuse Activities visual language instead of warm brown tint. Track combines stopwatch and constellation, with immediate recent starts and full picker; stop saves without modal and offers optional reflection. Existing manual logging, editing, reminder and activity management remain. Summary retains life rhythm, shape, experience, comparison; adds equal-weight rated-session averages and a factual example after 3 rated sessions. No new calendar or gallery in this scope. Review branch only. Browser and device QA required before staging promotion.
+
+CI review trigger: run dependency install, existing test/typecheck suite and web export on this review branch. No staging promotion until verification.
