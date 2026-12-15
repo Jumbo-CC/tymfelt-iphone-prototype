@@ -203,3 +203,13 @@ export function periodReport(state:AppState,day:Date,period:Period,now:number){
   const experience=[...groups].map(([id,g])=>({id,name:g.name,ratings:Object.fromEntries((['satisfaction','energy','engagement'] as const).map(key=>{const scores=g.entries.map(e=>state.details[e.id]?.feelings?.[key]).filter((n):n is number=>typeof n==='number');return [key,scores.length?scores.reduce((n,v)=>n+v,0)/scores.length:null];})) as Feelings}));
   return {from,to,days,entries,total,untracked,byCategory,experience};
 }
+
+/** Exact elapsed wall-time coverage, shared by Track and Summary. Stars independently round to completed minutes. */
+export function elapsedCoverage(state:AppState,from:number,to:number,now:number){
+ const end=Math.max(from,Math.min(to,now));
+ const elapsed=end-from;
+ const active=state.timer.active;
+ const byCategory=categories.map(c=>({...c,duration:state.timer.entries.filter(e=>(state.details[e.id]?.category??'Other')===c.name).reduce((sum,e)=>sum+durationInRange(e,from,end,now),0)+(active&&(state.catalog.find(a=>a.id===active.projectId)?.category??'Other')===c.name?durationInRange(active,from,end,now):0)}));
+ const total=byCategory.reduce((n,c)=>n+c.duration,0);
+ return {elapsed,total,untracked:Math.max(0,elapsed-total),byCategory};
+}
