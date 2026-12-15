@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AppState, useWindowDimensions } from 'react-native';
+import { AppState, useWindowDimensions, Platform } from 'react-native';
 import { elapsedMilliseconds, formatStopwatch } from '../core/timer';
 import type { Timer } from '../core/timer';
 import { T, fonts } from './components';
@@ -14,7 +14,7 @@ export default function ElapsedTimer({ timer, compact=false }: { timer: Timer | 
     const update = (status: string) => {
       clearInterval(interval);
       refresh();
-      if (status === 'active' && timer?.runningSince != null) {
+      if ((Platform.OS === 'web' || status === 'active') && timer?.runningSince != null) {
         interval = setInterval(refresh, compact?250:32);
       }
     };
