@@ -27,7 +27,7 @@ export function Sheet({ visible, onClose, children, compact=false }: { visible:b
   const insets=useSafeAreaInsets();
   return <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose} statusBarTranslucent>
     <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} style={{flex:1,backgroundColor:'#0009',justifyContent:'flex-end'}}>
-      <View style={{maxHeight:'94%',height:compact?undefined:'94%',backgroundColor:colors.surface,borderTopLeftRadius:28,borderTopRightRadius:28,width:'100%',maxWidth:480,alignSelf:'center',paddingBottom:Math.max(16,insets.bottom)}}>
+      <View style={{maxHeight:'94%',height:compact?undefined:'94%',backgroundColor:'#211F1C',borderTopLeftRadius:28,borderTopRightRadius:28,width:'100%',maxWidth:480,alignSelf:'center',paddingBottom:Math.max(16,insets.bottom)}}>
         <View style={{height:40,alignItems:'center',justifyContent:'center'}}><View style={{width:36,height:4,backgroundColor:colors.line,borderRadius:2}}/><Pressable accessibilityRole="button" accessibilityLabel="Close sheet" onPress={onClose} style={{position:'absolute',right:12,minHeight:44,minWidth:64,alignItems:'center',justifyContent:'center'}}><T style={{color:colors.muted,fontSize:13}}>Close</T></Pressable></View>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{paddingHorizontal:24,paddingTop:16,paddingBottom:24,gap:30}}>{children}</ScrollView>
       </View>
@@ -39,7 +39,7 @@ export const styles=StyleSheet.create({
   text:{fontFamily:fonts.regular,fontSize:16,color:colors.text},
   label:{fontFamily:fonts.semibold,fontSize:14},
   title:{fontFamily:fonts.bold,fontSize:32},
-  input:{backgroundColor:colors.field,color:colors.text,borderRadius:12,paddingHorizontal:14,paddingVertical:14,minHeight:48,fontFamily:fonts.regular,fontSize:15},
+  input:{backgroundColor:'#302E2B',color:colors.text,borderRadius:12,paddingHorizontal:14,paddingVertical:14,minHeight:48,fontFamily:fonts.regular,fontSize:15},
   button:{minHeight:52,borderRadius:14,backgroundColor:colors.orange,alignItems:'center',justifyContent:'center',paddingHorizontal:14,paddingVertical:14},
   row:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},
   muted:{color:colors.muted,fontSize:12},
