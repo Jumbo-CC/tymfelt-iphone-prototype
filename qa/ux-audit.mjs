@@ -15,7 +15,8 @@ for(const width of [320,390,430]){
     await page.getByRole('button',{name:'Start activity',exact:true}).waitFor({timeout:30000});
     await page.screenshot({path:'qa-results/'+width+'-ready.png',fullPage:true});
     await check('ready screen fits viewport',async()=>assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)));
-    await check('recent activity starts directly',async()=>{
+    await check('start opens activity picker and starts selected activity',async()=>{
+      await page.getByRole('button',{name:'Start activity',exact:true}).click();
       await page.getByRole('button',{name:'Start Reading',exact:true}).first().click();
       await page.getByRole('button',{name:'Pause',exact:true}).waitFor();
     });
@@ -51,7 +52,7 @@ for(const width of [320,390,430]){
     });
     await check('day/week/month reports render',async()=>{
       await page.getByRole('tab',{name:'Summary',exact:true}).click();
-      await page.getByText('Life shape',{exact:true}).waitFor();
+      await page.getByText('Where time goes',{exact:true}).waitFor();
       for(const name of ['Week','Month','Day'])await page.getByRole('button',{name,exact:true}).click();
       await page.screenshot({path:'qa-results/'+width+'-summary.png',fullPage:true});
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
