@@ -15,16 +15,16 @@ const time=(n:number)=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60)
 function skySVG(stars:Star[],elapsed:number,focus:Star|null){
   const circles=stars.map((category,i)=>{
     if(category==='future')return '';
-    const r=70+Math.sqrt(rand(i+90))*105;
+    const r=96+Math.sqrt(rand(i+90))*86;
     const a=(i+.5)/stars.length*Math.PI*2-Math.PI/2+.27*Math.sin(r/27)+.12*Math.sin(r/14);
-    const size=.32+1.15*Math.pow(rand(i+41),3);
+    const size=.35+1.55*Math.pow(rand(i+41),3);
     const opacity=(.45+.55*rand(i+13))*(focus===null||focus===category?1:.10);
     const x=fixed(200+Math.cos(a)*r),y=fixed(200+Math.sin(a)*r);
     return '<circle cx="'+x+'" cy="'+y+'" r="'+fixed(size)+'" fill="'+palette[category]+'" opacity="'+fixed(opacity)+'"/>';
   }).join('');
-  const rings=elapsed===0?'':[57,66,98,132,165,181].map(r=>'<circle cx="200" cy="200" r="'+r+'" fill="none" stroke="#B4B4B8" stroke-opacity=".12" stroke-width=".45"/>').join('');
-  const ticks=elapsed===0?'':Array.from({length:96},(_,i)=>{const a=i*Math.PI/48,r=i%4===0?177:180;return '<path d="M'+fixed(200+Math.cos(a)*r)+' '+fixed(200+Math.sin(a)*r)+'L'+fixed(200+Math.cos(a)*184)+' '+fixed(200+Math.sin(a)*184)+'" stroke="#B4B4B8" stroke-opacity=".16" stroke-width=".5"/>';}).join('');
-  return '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400"><rect width="400" height="400" fill="#08090b"/>'+rings+ticks+circles+'</svg>';
+  const rings=elapsed===0?'':[85,98,135,169,188].map(r=>'<circle cx="200" cy="200" r="'+r+'" fill="none" stroke="#B4B4B8" stroke-opacity=".24" stroke-width=".6"/>').join('');
+  
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400"><rect width="400" height="400" fill="#121212"/>'+rings+circles+'</svg>';
 }
 
 export default function DaySky({state,day,now,compact=false,children}:{state:AppState;day:Date;now:number;compact?:boolean;children?:React.ReactNode}){
@@ -40,14 +40,14 @@ export default function DaySky({state,day,now,compact=false,children}:{state:App
   const legend:Star[]=[...categories.map(c=>c.name),'untracked'];
   return <View style={{marginVertical:compact?0:18,gap:compact?6:14}}>
     {!compact&&<View style={{gap:5}}><T style={{fontSize:12,letterSpacing:2,color:colors.muted}}>A DAY IN STARS</T><T style={{fontSize:24,fontFamily:fonts.semibold}}>Your daily sky</T><T style={styles.muted}>{live?'One star lights up with every passing minute.':'A constellation of the time you lived.'}</T></View>}
-    <View style={{backgroundColor:'#08090b',borderRadius:compact?999:18,overflow:'hidden',position:'relative',width:'100%',maxWidth:compact?340:undefined,alignSelf:'center'}}>
+    <View style={{backgroundColor:colors.bg,borderRadius:compact?999:18,overflow:'hidden',position:'relative',width:'100%',maxWidth:compact?400:undefined,alignSelf:'center'}}>
       <Image source={{uri}} style={{width:'100%',aspectRatio:1}} contentFit="contain" accessible={false}/>
       <View pointerEvents={compact?"box-none":"none"} style={{position:'absolute',top:0,left:0,right:0,bottom:0,alignItems:'center',justifyContent:'center',gap:5}}>
-        {compact?<View pointerEvents="box-none" style={{width:'43%',alignItems:'center',justifyContent:'center'}}>{children}</View>:<><T style={{fontSize:28,fontFamily:fonts.timer,color:colors.text,fontVariant:['tabular-nums']}}>{time(selected===null?sky.elapsed:counts.get(selected)??0)}</T>
+        {compact?<View pointerEvents="box-none" style={{width:'46%',alignItems:'center',justifyContent:'center'}}>{children}</View>:<><T style={{fontSize:28,fontFamily:fonts.timer,color:colors.text,fontVariant:['tabular-nums']}}>{time(selected===null?sky.elapsed:counts.get(selected)??0)}</T>
         <T style={{fontSize:10,color:'#A1A1A6',letterSpacing:1,textAlign:'center',maxWidth:'32%'}}>{selected===null?'TIME PASSED':selected==='untracked'?'UNTRACKED':selected.toUpperCase()}</T></>}
       </View>
     </View>
-    {compact?<T style={{...styles.muted,textAlign:'center'}}>{sky.elapsed.toLocaleString()} / {sky.total.toLocaleString()} minutes · One star per minute</T>:<><View style={styles.row}><T style={styles.muted}>{sky.elapsed.toLocaleString()} / {sky.total.toLocaleString()} stars lit</T><T style={styles.muted}>{tracked.toLocaleString()} tracked</T></View>
+    {compact?null:<><View style={styles.row}><T style={styles.muted}>{sky.elapsed.toLocaleString()} / {sky.total.toLocaleString()} stars lit</T><T style={styles.muted}>{tracked.toLocaleString()} tracked</T></View>
     <View style={{flexDirection:'row',flexWrap:'wrap',gap:6}}>
       {legend.filter(c=>counts.has(c)).map(c=><Pressable key={c} accessibilityRole="button" accessibilityState={{selected:selected===c}} accessibilityLabel={(c==='untracked'?'Untracked':c)+', '+counts.get(c)+' minutes. '+(selected===c?'Show all stars':'Isolate stars')} onPress={()=>setFocus(selected===c?null:c)} style={{minHeight:44,flexDirection:'row',alignItems:'center',gap:7,paddingHorizontal:10,borderRadius:10,borderWidth:1,borderColor:selected===c?palette[c]:colors.line}}><View style={{width:8,height:8,borderRadius:4,backgroundColor:palette[c]}}/><T style={{fontSize:12}}>{c==='untracked'?'Untracked':c}</T></Pressable>)}
     </View>
