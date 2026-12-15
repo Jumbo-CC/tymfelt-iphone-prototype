@@ -4,7 +4,7 @@ import { elapsedMilliseconds, formatStopwatch } from '../core/timer';
 import type { Timer } from '../core/timer';
 import { T, fonts } from './components';
 
-export default function ElapsedTimer({ timer }: { timer: Timer | null }) {
+export default function ElapsedTimer({ timer, compact=false }: { timer: Timer | null; compact?:boolean }) {
   const [now, setNow] = useState(Date.now());
 
   // Refresh only this display; elapsed time always comes from saved timestamps.
@@ -25,7 +25,8 @@ export default function ElapsedTimer({ timer }: { timer: Timer | null }) {
 
   const {width}=useWindowDimensions();
   const text=formatStopwatch(timer ? elapsedMilliseconds(timer, now) : 0);
-  return <T accessibilityLabel="Elapsed time" adjustsFontSizeToFit numberOfLines={1} style={{fontSize:Math.min(70,(Math.min(width,480)-48)/(text.length*.62)),fontFamily:fonts.medium,color:'#F5F5F7',textAlign:'center',fontVariant:['tabular-nums'],letterSpacing:-2}}>
+  const size=compact?Math.min(31,(Math.min(width-48,340)*.43)/(text.length*.60)):Math.min(70,(Math.min(width,480)-48)/(text.length*.62));
+  return <T accessibilityLabel="Elapsed time" adjustsFontSizeToFit numberOfLines={1} style={{fontSize:size,fontFamily:fonts.medium,color:'#F5F5F7',textAlign:'center',fontVariant:['tabular-nums'],letterSpacing:compact?-1:-2}}>
     {text}
   </T>;
 }

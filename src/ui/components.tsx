@@ -5,7 +5,7 @@ import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { artwork } from './artwork';
 
-export const colors = { bg: '#121110', surface: '#211F1C', field: '#302E2B', line: '#49443E', text: '#F5F1E9', muted: '#B4B0A8', orange: '#FF9F0A', selected: '#412D0E', red: '#FF453A', green: '#4CDB6C' };
+export const colors = { bg: '#121212', surface: '#1E1E1E', field: '#303030', line: '#383838', text: '#F5F5F7', muted: '#A1A1A6', orange: '#FF9F0A', selected: '#303030', red: '#FF453A', green: '#4CDB6C' };
 export const fonts = { timer: 'Inter_200ExtraLight', regular: 'Inter_400Regular', medium: 'Inter_500Medium', semibold: 'Inter_600SemiBold', bold: 'Inter_700Bold' };
 export function T({ style, ...props }: TextProps) { return <Text {...props} style={[styles.text, style]} />; }
 export function Button({ title, onPress, secondary = false, danger = false, disabled = false, accessibilityLabel }: { accessibilityLabel?:string; title: string; onPress: () => void; secondary?: boolean; danger?: boolean; disabled?: boolean }) {
@@ -13,7 +13,7 @@ export function Button({ title, onPress, secondary = false, danger = false, disa
 }
 export function Field({ label, onFocus, onBlur, ...props }: TextInputProps & { label: string }) {
   const [focused, setFocused] = useState(false);
-  return <View style={{ gap: 10 }}><T style={styles.label}>{label}</T><TextInput accessibilityLabel={label} placeholderTextColor="#A29D95" selectionColor={colors.orange} {...props} onFocus={event=>{setFocused(true);onFocus?.(event);}} onBlur={event=>{setFocused(false);onBlur?.(event);}} style={[styles.input, props.multiline && { height: 88, textAlignVertical: 'top' },props.style,{borderWidth:1,borderColor:'transparent'},Platform.OS==='web'&&{outlineWidth:0,outlineStyle:'solid'},focused&&styles.chipSelected]} /></View>;
+  return <View style={{ gap: 10 }}><T style={styles.label}>{label}</T><TextInput accessibilityLabel={label} placeholderTextColor="#98989F" selectionColor={colors.orange} {...props} onFocus={event=>{setFocused(true);onFocus?.(event);}} onBlur={event=>{setFocused(false);onBlur?.(event);}} style={[styles.input, props.multiline && { height: 88, textAlignVertical: 'top' },props.style,{borderWidth:1,borderColor:'transparent'},Platform.OS==='web'&&{outlineWidth:0,outlineStyle:'solid'},focused&&styles.chipSelected]} /></View>;
 }
 export function Art({ name, tintColor }: { name: keyof typeof artwork; tintColor?: string }) { const item=artwork[name]; return <Image source={item.source} tintColor={tintColor} style={{width:item.width,height:item.height}} contentFit="contain" accessible={false} />; }
 export function TimerButton({ kind, title, onPress, disabled }: {kind: 'idle'|'start'|'pause'|'stop'; title: string; onPress:()=>void; disabled?:boolean}) {
