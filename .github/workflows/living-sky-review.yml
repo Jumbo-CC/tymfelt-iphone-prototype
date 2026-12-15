@@ -1,7 +1,7 @@
 name: Living Sky review build
 on:
   push:
-    branches: [preview/dec-14-living-sky, preview/dec-14-integrated-track, preview/dec-14-track-fidelity, preview/dec-14-flow-consolidation, preview/dec-15-figma-alignment, staging]
+    branches: [preview/dec-14-living-sky, preview/dec-14-integrated-track, preview/dec-14-track-fidelity, preview/dec-14-flow-consolidation, preview/dec-15-figma-alignment, preview/dec-15-fidelity-rebuild, staging]
   workflow_dispatch:
 permissions:
   contents: read
