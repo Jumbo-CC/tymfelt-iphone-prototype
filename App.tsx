@@ -43,7 +43,7 @@ function Tymfelt(){
  const [state,setState]=useState(initialState()),[ready,setReady]=useState(false),[loadError,setLoadError]=useState('');
  const [error,setError]=useState(''),[busy,setBusy]=useState(false),[tab,setTab]=useState<Tab>('Track'),[sheet,setSheet]=useState<OpenSheet>(null),[now,setNow]=useState(Date.now());
  const [query,setQuery]=useState(''),[ratings,setRatings]=useState(blankFeelings()),[picker,setPicker]=useState<'Recent'|'Frequent'|'All'>('Recent');
- const [lastSaved,setLastSaved]=useState<string|null>(null);
+ 
  const pending=useRef(false),nextReminder=useRef(25*60000);
  const load=()=>{setLoadError('');repository.load().then(s=>{setState(s);setReady(true);}).catch(e=>setLoadError(e.message));};
  useEffect(load,[repository]);
@@ -57,16 +57,14 @@ function Tymfelt(){
  const coverage=elapsedCoverage(state,dayStart,dayEnd,now);
  const savedToday=summarize(state,today,now);const totalToday=savedToday.total,elapsedToday=coverage.elapsed;
  const todayEntries=savedToday.entries;
- const activeCategory=categories.find(c=>c.name===state.catalog.find(a=>a.id===active?.projectId)?.category)?.color??colors.text;
- const latest=state.timer.entries.find(e=>e.id===lastSaved);
  const distribution=[...coverage.byCategory,{name:'Untracked',color:'#E8DFCB',duration:coverage.untracked}].filter(c=>c.duration>0);
  const editing=sheet?.kind==='edit'||sheet?.kind==='tracked'?state.timer.entries.find(e=>e.id===sheet.id):undefined;
  const liveLibrary=state.catalog.filter(a=>!a.archived);
  const ordered=[...liveLibrary].sort((a,b)=>{const ea=state.timer.entries.filter(e=>e.projectId===a.id),eb=state.timer.entries.filter(e=>e.projectId===b.id);return picker==='Frequent'?eb.length-ea.length:picker==='Recent'?Math.max(0,...eb.map(e=>e.createdAt))-Math.max(0,...ea.map(e=>e.createdAt)):a.name.localeCompare(b.name);});
- async function start(a:Activity){await commit(s=>({...s,timer:startTimer(s.timer,uid(),a.name,Date.now(),a.id)}));nextReminder.current=25*60000;setLastSaved(null);setSheet(null);}
- async function startNow(){await commit(s=>({...s,timer:startTimer(s.timer,uid(),'Unknown',Date.now())}));nextReminder.current=25*60000;setLastSaved(null);setSheet(null);}
- async function stop(){const id=active!.id;await commit(s=>{const a=s.catalog.find(a=>a.id===s.timer.active?.projectId);return saveTracked(s,s.timer.active!.title,{...defaultDetails(),category:a?.category??'Other'},Date.now());});setLastSaved(null);setSheet({kind:'tracked',id});}
- async function saveActivity(value:FormValue){const existing=sheet?.kind==='edit'||sheet?.kind==='tracked';const id=existing?sheet!.id!:uid();await commit(s=>existing?editEntry(s,id,value.title,value.details,+value.start,+value.end,Date.now()):linkActivity(saveManual(s,id,value.title,value.details,+value.start,+value.end,Date.now()),id));setLastSaved(null);setSheet(null);}
+ async function start(a:Activity){await commit(s=>({...s,timer:startTimer(s.timer,uid(),a.name,Date.now(),a.id)}));nextReminder.current=25*60000;setSheet(null);}
+ async function startNow(){await commit(s=>({...s,timer:startTimer(s.timer,uid(),'Unknown',Date.now())}));nextReminder.current=25*60000;setSheet(null);}
+ async function stop(){const id=active!.id;await commit(s=>{const a=s.catalog.find(a=>a.id===s.timer.active?.projectId);return saveTracked(s,s.timer.active!.title,{...defaultDetails(),category:a?.category??'Other'},Date.now());});setSheet({kind:'tracked',id});}
+ async function saveActivity(value:FormValue){const existing=sheet?.kind==='edit'||sheet?.kind==='tracked';const id=sheet?.kind==='edit'||sheet?.kind==='tracked'?sheet.id!:uid();await commit(s=>existing?editEntry(s,id,value.title,value.details,+value.start,+value.end,Date.now()):linkActivity(saveManual(s,id,value.title,value.details,+value.start,+value.end,Date.now()),id));setSheet(null);}
  function closeSheet(){if(sheet?.kind==='reminder')nextReminder.current=duration+25*60000;setSheet(null);setError('');}
  if(!ready)return <View style={{flex:1,backgroundColor:colors.bg,padding:32,justifyContent:'center',gap:20}}>{loadError?<><T style={styles.title}>Your data is preserved</T><ErrorText message={loadError}/><Button title="Try again" onPress={load}/></>:<ActivityIndicator color={colors.orange}/>}</View>;
  return <View style={{flex:1,backgroundColor:colors.bg}}><View style={{flex:1,width:'100%',maxWidth:480,alignSelf:'center',paddingTop:Math.max(insets.top,Platform.OS==='web'?16:0)}}>
