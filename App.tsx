@@ -72,13 +72,13 @@ function Tymfelt(){
  {tab==='Track'?<><View style={{height:44}}/>
  <View style={{paddingTop:8,gap:13}}>
  <T style={{textAlign:'center',fontSize:14,color:colors.muted}}>{today.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}).toUpperCase()}</T>
- <View style={{marginHorizontal:-24}}><DaySky state={state} day={today} now={now} compact>
+ <View style={{marginHorizontal:-24}}><DaySky state={state} day={today} now={now} compact onStart={!active&&!busy?()=>act(startNow):undefined}>
   {active?<View style={{alignItems:'center',width:'100%',gap:5}}>
     <ElapsedTimer timer={active} compact/>
     <T style={{fontSize:11,color:'#8ACBFA',textAlign:'center',letterSpacing:1.88}}>{active.runningSince===null?'PAUSED':'IN PROGRESS'}</T>
-  </View>:<Pressable accessibilityRole="button" accessibilityLabel="Start activity" onPress={()=>act(startNow)} disabled={busy} style={{minHeight:72,width:'100%',alignItems:'center',justifyContent:'center',gap:6}}>
+  </View>:<View pointerEvents="none" style={{minHeight:72,width:'100%',alignItems:'center',justifyContent:'center',gap:6}}>
     <ElapsedTimer timer={null} compact/><T style={{fontSize:11,letterSpacing:1.88,color:colors.orange,textAlign:'center'}}>START NOW</T>
-  </Pressable>}
+  </View>}
  </DaySky></View>
  {active?<View style={{alignItems:'center',gap:8,paddingTop:2}}>
  <View style={{flexDirection:'row',gap:22,justifyContent:'center'}}>
