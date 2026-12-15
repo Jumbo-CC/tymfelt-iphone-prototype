@@ -22,7 +22,7 @@ function skySVG(stars:Star[],elapsed:number,focus:Star|null){
     const x=fixed(200+Math.cos(a)*r),y=fixed(200+Math.sin(a)*r);
     return '<circle cx="'+x+'" cy="'+y+'" r="'+fixed(size)+'" fill="'+palette[category]+'" opacity="'+fixed(opacity)+'"/>';
   }).join('');
-  const rings=elapsed===0?'':[85,98,135,169,188].map(r=>'<circle cx="200" cy="200" r="'+r+'" fill="none" stroke="#B4B4B8" stroke-opacity=".24" stroke-width=".6"/>').join('');
+  const rings=elapsed===0?'':[85,98,135,169,188].map(r=>'<circle cx="200" cy="200" r="'+r+'" fill="none" stroke="#B4B4B8" stroke-opacity=".10" stroke-width=".6"/>').join('');
   
   return '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400"><rect width="400" height="400" fill="#121110"/>'+rings+circles+'</svg>';
 }
@@ -43,7 +43,7 @@ export default function DaySky({state,day,now,compact=false,children}:{state:App
     <View style={{backgroundColor:colors.bg,borderRadius:compact?999:18,overflow:'hidden',position:'relative',width:'100%',maxWidth:compact?400:undefined,alignSelf:'center'}}>
       <Image source={{uri}} style={{width:'100%',aspectRatio:1}} contentFit="contain" accessible={false}/>
       <View pointerEvents={compact?"box-none":"none"} style={{position:'absolute',top:0,left:0,right:0,bottom:0,alignItems:'center',justifyContent:'center',gap:5}}>
-        {compact?<View pointerEvents="box-none" style={{width:'46%',alignItems:'center',justifyContent:'center'}}>{children}</View>:<><T style={{fontSize:28,fontFamily:fonts.timer,color:colors.text,fontVariant:['tabular-nums']}}>{time(selected===null?sky.elapsed:counts.get(selected)??0)}</T>
+        {compact?<View pointerEvents="box-none" style={{width:'58%',alignItems:'center',justifyContent:'center'}}>{children}</View>:<><T style={{fontSize:28,fontFamily:fonts.timer,color:colors.text,fontVariant:['tabular-nums']}}>{time(selected===null?sky.elapsed:counts.get(selected)??0)}</T>
         <T style={{fontSize:10,color:'#A1A1A6',letterSpacing:1,textAlign:'center',maxWidth:'32%'}}>{selected===null?'TIME PASSED':selected==='untracked'?'UNTRACKED':selected.toUpperCase()}</T></>}
       </View>
     </View>
