@@ -28,7 +28,7 @@ export default function ElapsedTimer({ timer, compact=false }: { timer: Timer | 
   const seconds=Math.floor(ms/1000),hours=Math.floor(seconds/3600),minutes=Math.floor(seconds/60)%60;
   const text=compact?String(hours).padStart(2,'0')+':'+String(minutes).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0'):formatStopwatch(ms);
   const size=compact?Math.min(35,(Math.min(width,400)*.58)/(text.length*.61)):Math.min(70,(Math.min(width,480)-48)/(text.length*.62));
-  return <T accessibilityLabel="Elapsed time" adjustsFontSizeToFit numberOfLines={1} style={{fontSize:size,fontFamily:fonts.medium,color:'#F5F5F7',textAlign:'center',fontVariant:['tabular-nums'],letterSpacing:compact?-1:-2}}>
+  return <T accessibilityLabel="Elapsed time" adjustsFontSizeToFit numberOfLines={1} style={{fontSize:size,fontFamily:fonts.medium,color:'#F5F5F7',lineHeight:compact?42:undefined,textAlign:'center',fontVariant:['tabular-nums'],letterSpacing:compact?0:-2}}>
     {compact?<>{text.slice(0,-2)}<T style={{color:'#A0A0A8',fontSize:size,fontFamily:fonts.medium}}>{text.slice(-2)}</T></>:text}
   </T>;
 }
