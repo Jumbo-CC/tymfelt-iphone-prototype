@@ -93,7 +93,7 @@ function Tymfelt(){
  </View></View>:null}
  <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',minHeight:44,marginTop:19,marginBottom:27,paddingRight:18,gap:12}}>
   <T style={{fontSize:13,lineHeight:16,color:colors.muted,flex:1}}>Remind me to stop/pause after 25min</T>
-  <Pressable accessibilityRole="switch" accessibilityLabel="25-minute reminder" accessibilityState={{checked:state.reminder,disabled:busy}} disabled={busy} onPress={()=>act(async()=>{nextReminder.current=duration+25*60000;await commit(s=>({...s,reminder:!s.reminder}));})} style={({pressed})=>({width:48,height:44,justifyContent:'center',opacity:(pressed||busy)?0.65:1})}>
+  <Pressable accessibilityRole="switch" accessibilityLabel="25-minute reminder" aria-checked={state.reminder} accessibilityState={{checked:state.reminder,disabled:busy}} disabled={busy} onPress={()=>act(async()=>{nextReminder.current=duration+25*60000;await commit(s=>({...s,reminder:!s.reminder}));})} style={({pressed})=>({width:48,height:44,justifyContent:'center',opacity:(pressed||busy)?0.65:1})}>
    <View pointerEvents="none" style={{width:48,height:28,borderRadius:14,padding:4,backgroundColor:state.reminder?colors.orange:colors.line,alignItems:state.reminder?'flex-end':'flex-start',justifyContent:'center'}}><View style={{width:20,height:20,borderRadius:10,backgroundColor:'#FFFFFF'}}/></View>
   </Pressable>
  </View>
