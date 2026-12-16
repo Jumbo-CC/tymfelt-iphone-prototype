@@ -15,6 +15,28 @@ for(const width of [320,390,430]){
     await page.getByRole('button',{name:'Start activity',exact:true}).waitFor({timeout:30000});
     await page.screenshot({path:'qa-results/'+width+'-ready.png',fullPage:true});
     await check('ready screen fits viewport',async()=>assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)));
+    await check('Day in Stars header and live progress',async()=>{
+      await page.getByText('A DAY IN STARS',{exact:true}).waitFor();
+      await page.getByText('One star lights up with every passing minute',{exact:true}).waitFor();
+      const text = await page.getByText(/stars\(mins\) lit/).innerText();
+      const match = text.match(/([\d,]+)\s*\/\s*([\d,]+) stars/);
+      assert(match,'Missing numeric star progress');
+      const count=Number(match[1].replaceAll(',','')),total=Number(match[2].replaceAll(',',''));
+      assert(count>=0&&count<=total&&[1380,1440,1500].includes(total),'Invalid progress count');
+    });
+    await check('idle reminder toggle works and persists',async()=>{
+      const toggle=page.getByRole('switch',{name:'25-minute reminder'});
+      await toggle.waitFor();
+      assert.equal(await toggle.getAttribute('aria-checked'),'false');
+      const touch=await toggle.boundingBox();
+      assert(touch&&touch.width>=44&&touch.height>=44,'Reminder touch target too small');
+      await toggle.tap();
+      await page.getByRole('switch',{name:'25-minute reminder',checked:true}).waitFor();
+      await page.reload({waitUntil:'networkidle'});
+      await page.getByRole('switch',{name:'25-minute reminder',checked:true}).waitFor();
+      await toggle.tap();
+      await page.getByRole('switch',{name:'25-minute reminder',checked:false}).waitFor();
+    });
     await check('start immediately starts timer',async()=>{
       await page.getByRole('button',{name:'Start activity',exact:true}).tap();
       await page.getByRole('button',{name:'Pause',exact:true}).waitFor();
@@ -40,6 +62,8 @@ for(const width of [320,390,430]){
       await page.getByRole('button',{name:'Productive',exact:true}).click();
       await page.getByRole('button',{name:'Save activity',exact:true}).click();
       await page.getByRole('button',{name:'Start activity',exact:true}).waitFor();
+      await page.getByRole('button',{name:'Edit Reading',exact:true}).waitFor();
+      await page.screenshot({path:'qa-results/'+width+'-logged.png',fullPage:true});
     });
     await check('activity history and editor',async()=>{
       await page.getByRole('tab',{name:'Activities',exact:true}).click();
