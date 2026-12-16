@@ -151,8 +151,12 @@ for(const width of [320,390,430]){
       await page.getByRole('button',{name:'Show less',exact:true}).click();
       await page.getByRole('button',{name:'Previous',exact:true}).scrollIntoViewIfNeeded();
       await page.screenshot({path:'qa-results/'+width+'-summary-populated.png',fullPage:true});
-      const cards=['Where time goes','Daily rhythm','How your time felt','How your life is changing'];
-      for(const name of cards)await page.getByText(name,{exact:true}).waitFor();
+      const cards=['Total time tracked that day','Where time goes','Daily rhythm','How your time felt','How your life is changing'];
+      for(const [i,name] of cards.entries()){
+        const heading=page.getByText(name,{exact:true});
+        await heading.waitFor();
+        await heading.locator('..').locator('..').screenshot({path:'qa-results/'+width+'-summary-card-'+i+'.png'});
+      }
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
       await page.getByRole('button',{name:'Next',exact:true}).click();
       await page.getByText('IN PROGRESS',{exact:true}).waitFor();
