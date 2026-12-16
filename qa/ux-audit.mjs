@@ -142,11 +142,15 @@ for(const width of [320,390,430]){
       await page.getByRole('button',{name:/^Stars lit,/}).click();
       await page.getByText('Your day in stars',{exact:true}).waitFor();
       const design=page.getByRole('button',{name:'Filter Design',exact:true});
+      await page.getByRole('button',{name:'View activity ratings',exact:true}).click();
+      await page.getByText(/^Design · energy/).waitFor();
       await design.scrollIntoViewIfNeeded();
       await design.click();
       await page.getByText(/^Design · energy/).waitFor({state:'hidden'});
       await design.click();
       await page.getByText(/^Design · energy/).waitFor();
+      await page.getByRole('button',{name:'Hide activity ratings',exact:true}).click();
+      await page.getByText(/^Design · energy/).waitFor({state:'hidden'});
       await page.getByRole('button',{name:'Add more',exact:true}).click();
       await page.getByRole('button',{name:'Show less',exact:true}).click();
       await page.getByRole('button',{name:'Previous',exact:true}).scrollIntoViewIfNeeded();
