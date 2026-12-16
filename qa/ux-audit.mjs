@@ -83,9 +83,79 @@ for(const width of [320,390,430]){
     await check('day/week/month reports render',async()=>{
       await page.getByRole('tab',{name:'Summary',exact:true}).click();
       await page.getByText('Where time goes',{exact:true}).waitFor();
-      for(const name of ['Week','Month','Day'])await page.getByRole('button',{name,exact:true}).click();
+      await page.getByText('Your day in stars',{exact:true}).waitFor();
+      await page.getByText('IN PROGRESS',{exact:true}).waitFor();
+      const stars=page.getByText(/^[\d,]+ \/ [\d,]+ stars lit$/);
+      await stars.waitFor();
+      const skyBox=await stars.boundingBox(),chartBox=await page.getByText('Total time tracked today',{exact:true}).boundingBox();
+      assert(skyBox&&chartBox&&skyBox.y<chartBox.y,'Constellation and legend must precede reports');
+      assert.equal(await page.getByRole('button',{name:'Next',exact:true}).isDisabled(),true);
+      for(const name of ['Week','Month']){
+        await page.getByRole('button',{name,exact:true}).click();
+        await page.getByText(name==='Week'?'Weekly rhythm':'Monthly rhythm',{exact:true}).waitFor();
+        assert.equal(await page.getByText('Your day in stars',{exact:true}).count(),0);
+      }
+      await page.getByRole('button',{name:'Day',exact:true}).click();
+      await page.getByText('Your day in stars',{exact:true}).waitFor();
       await page.screenshot({path:'qa-results/'+width+'-summary.png',fullPage:true});
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    });
+    await check('populated historical Summary, category focus and feeling filters',async()=>{
+      // Seed a disposable browser context with valid saved entries, never the hosted prototype.
+      await page.evaluate(()=>{
+        const key='tymfelt.preview.v2',state=JSON.parse(localStorage.getItem(key));
+        const yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);yesterday.setHours(0,0,0,0);
+        const sessions=[
+          ['Sleep','Rest & sleep',0,7,4,4,2],
+          ['Cooking','Daily living',8,9,3,3,3],
+          ['Design','Productive',9,12,5,2,5],
+          ['Lunch','Daily living',12,13,3,3,3],
+          ['Design','Productive',13,16,4,3,4],
+          ['Walking','Health & fitness',16,17,5,5,4],
+          ['Friends','Relationships',17,19,5,4,5],
+          ['Reading','Leisure',20,21,4,2,2],
+        ];
+        sessions.forEach(([title,category,startHour,endHour,satisfaction,energy,engagement],i)=>{
+          const start=new Date(yesterday);start.setHours(startHour);
+          const end=new Date(yesterday);end.setHours(endHour);
+          const id='summary-fixture-'+i;
+          state.timer.entries.push({id,title,createdAt:+start,projectId:null,segments:[{start:+start,end:+end}],savedAt:+end});
+          state.details[id]={category,notes:'',tags:[],feelings:{satisfaction,energy,engagement}};
+        });
+        localStorage.setItem(key,JSON.stringify(state));
+      });
+      await page.reload({waitUntil:'networkidle'});
+      await page.getByRole('tab',{name:'Summary',exact:true}).click();
+      await page.getByRole('button',{name:'Previous',exact:true}).click();
+      await page.getByText('COMPLETED',{exact:true}).waitFor();
+      await page.getByText('19h tracked',{exact:true}).waitFor();
+      await page.getByText('8 activities',{exact:true}).waitFor();
+      await page.getByText('Total time tracked that day',{exact:true}).waitFor();
+      await page.getByText('Selected day vs. previous day',{exact:true}).waitFor();
+      const productive=page.getByRole('button',{name:/^Productivity, 360 minutes/});
+      await productive.click();
+      await page.getByText('360 MINUTES',{exact:true}).waitFor();
+      await productive.click();
+      await page.getByText('Your day in stars',{exact:true}).waitFor();
+      await page.getByRole('button',{name:/^Stars lit,/}).click();
+      await page.getByText('Untracked',{exact:true}).waitFor();
+      await page.getByRole('button',{name:/^Stars lit,/}).click();
+      await page.getByText('Your day in stars',{exact:true}).waitFor();
+      const design=page.getByRole('button',{name:'Filter Design',exact:true});
+      await design.scrollIntoViewIfNeeded();
+      await design.click();
+      await page.getByText(/^Design · energy/).waitFor({state:'hidden'});
+      await design.click();
+      await page.getByText(/^Design · energy/).waitFor();
+      await page.getByRole('button',{name:'Add more',exact:true}).click();
+      await page.getByRole('button',{name:'Show less',exact:true}).click();
+      await page.getByRole('button',{name:'Previous',exact:true}).scrollIntoViewIfNeeded();
+      await page.screenshot({path:'qa-results/'+width+'-summary-populated.png',fullPage:true});
+      const cards=['Where time goes','Daily rhythm','How your time felt','How your life is changing'];
+      for(const name of cards)await page.getByText(name,{exact:true}).waitFor();
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+      await page.getByRole('button',{name:'Next',exact:true}).click();
+      await page.getByText('IN PROGRESS',{exact:true}).waitFor();
     });
     await check('no uncaught browser errors',async()=>assert.deepEqual(errors,[]));
   }catch(e){results.push({width,name:'browser setup or flow',pass:false,error:String(e)});console.log('FAIL',width,String(e))}
