@@ -132,13 +132,35 @@ for(const width of [320,390,430]){
       await page.getByText('8 activities',{exact:true}).waitFor();
       await page.getByText('Total time tracked that day',{exact:true}).waitFor();
       await page.getByText('Selected day vs. previous day',{exact:true}).waitFor();
-      const productive=page.getByRole('button',{name:/^Productivity, 360 minutes/});
-      await productive.click();
-      await page.getByText('360 MINUTES',{exact:true}).waitFor();
-      await productive.click();
+      async function expectStars(count,color){
+        await page.waitForFunction(({count,color})=>Array.from(document.images).some(image=>{
+          const prefix='data:image/svg+xml;utf8,';
+          if(!image.src.startsWith(prefix))return false;
+          const svg=new DOMParser().parseFromString(decodeURIComponent(image.src.slice(prefix.length)),'image/svg+xml');
+          if(svg.documentElement.getAttribute('viewBox')!=='0 0 400 400')return false;
+          const stars=Array.from(svg.querySelectorAll('circle:not([fill="none"])'));
+          return stars.length===count&&(!color||stars.every(star=>star.getAttribute('fill')===color));
+        }),{count,color});
+      }
+      for(const [name,count,color] of [
+        ['Daily living',120,'#96969F'],
+        ['Health & fitness',60,'#55C99A'],
+        ['Leisure',60,'#FFDB4D'],
+        ['Relationship',120,'#F29CB7'],
+        ['Productivity',360,'#0A84FF'],
+        ['Rest & sleep',420,'#B1A0E5'],
+      ]){
+        await page.getByRole('button',{name:`${name}, ${count} minutes. Isolate stars`,exact:true}).tap();
+        await page.getByRole('heading',{name,exact:true}).waitFor();
+        await page.getByText(`${count} MINUTES`,{exact:true}).waitFor();
+        await expectStars(count,color);
+      }
+      await page.getByRole('button',{name:'Rest & sleep, 420 minutes. Show all stars',exact:true}).tap();
       await page.getByText('Your day in stars',{exact:true}).waitFor();
+      await expectStars(1440);
       await page.getByRole('button',{name:/^Stars lit,/}).click();
       await page.getByText('Untracked',{exact:true}).waitFor();
+      await expectStars(300,'#E8DFCB');
       await page.getByRole('button',{name:/^Stars lit,/}).click();
       await page.getByText('Your day in stars',{exact:true}).waitFor();
       const design=page.getByRole('button',{name:'Filter Design',exact:true});
@@ -162,6 +184,14 @@ for(const width of [320,390,430]){
         await heading.locator('..').locator('..').screenshot({path:'qa-results/'+width+'-summary-card-'+i+'.png'});
       }
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+      await page.getByRole('button',{name:'Previous',exact:true}).click();
+      await page.getByRole('button',{name:'Leisure, 0 minutes. Isolate stars',exact:true}).tap();
+      await page.getByRole('heading',{name:'Leisure',exact:true}).waitFor();
+      await page.getByText('0 MINUTES',{exact:true}).waitFor();
+      await expectStars(0);
+      await page.getByRole('button',{name:'Leisure, 0 minutes. Show all stars',exact:true}).tap();
+      await page.getByRole('heading',{name:'Your day in stars',exact:true}).waitFor();
+      await page.getByRole('button',{name:'Next',exact:true}).click();
       await page.getByRole('button',{name:'Next',exact:true}).click();
       await page.getByText('IN PROGRESS',{exact:true}).waitFor();
     });
