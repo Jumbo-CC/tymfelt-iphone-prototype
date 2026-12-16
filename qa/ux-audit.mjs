@@ -62,7 +62,8 @@ for(const width of [320,390,430]){
       await page.getByRole('button',{name:'Productive',exact:true}).click();
       await page.getByRole('button',{name:'Save activity',exact:true}).click();
       await page.getByRole('button',{name:'Start activity',exact:true}).waitFor();
-      await page.getByRole('button',{name:'Edit Reading',exact:true}).waitFor();
+      await page.getByRole('button',{name:'Close sheet',exact:true}).waitFor({state:'hidden'});
+      await page.getByRole('button',{name:'Edit Reading',exact:true}).scrollIntoViewIfNeeded();
       await page.screenshot({path:'qa-results/'+width+'-logged.png',fullPage:true});
     });
     await check('activity history and editor',async()=>{
