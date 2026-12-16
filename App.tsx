@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {View,ScrollView,Pressable,AppState as NativeAppState,Platform,ActivityIndicator,Switch} from 'react-native';
+import {View,ScrollView,Pressable,AppState as NativeAppState,Platform,ActivityIndicator} from 'react-native';
 import {SafeAreaProvider,useSafeAreaInsets} from 'react-native-safe-area-context';
 import {StatusBar} from 'expo-status-bar';
 import {Image} from 'expo-image';
@@ -23,6 +23,7 @@ import ActivitiesPage from './src/ui/ActivitiesPage';
 import Library from './src/ui/Library';
 import Reports from './src/ui/Reports';
 import DaySky from './src/ui/DaySky';
+import {MINUTE} from './src/core/daySky';
 import Feelings,{blankFeelings} from './src/ui/Feelings';
 import {exportCSV} from './src/platform/export';
 type Tab='Track'|'Activities'|'Summary';
@@ -56,8 +57,9 @@ function Tymfelt(){
  const [dayStart,dayEnd]=dayBounds(today);
  const coverage=elapsedCoverage(state,dayStart,dayEnd,now);
  const savedToday=summarize(state,today,now);const totalToday=savedToday.total,elapsedToday=coverage.elapsed;
- const todayEntries=savedToday.entries;
- const distribution=[...coverage.byCategory,{name:'Untracked',color:'#E8DFCB',duration:coverage.untracked}].filter(c=>c.duration>0);
+ const todayEntries=[...savedToday.entries].sort((a,b)=>a.createdAt-b.createdAt);
+ const starsTotal=Math.round((dayEnd-dayStart)/MINUTE),starsLit=Math.min(starsTotal,Math.floor(elapsedToday/MINUTE));
+ const distribution=[...coverage.byCategory.filter(c=>c.duration>0).sort((a,b)=>b.duration-a.duration),{name:'Untracked',color:'#E8DFCB',duration:coverage.untracked}].filter(c=>c.duration>0);
  const editing=sheet?.kind==='edit'||sheet?.kind==='tracked'?state.timer.entries.find(e=>e.id===sheet.id):undefined;
  const liveLibrary=state.catalog.filter(a=>!a.archived);
  const ordered=[...liveLibrary].sort((a,b)=>{const ea=state.timer.entries.filter(e=>e.projectId===a.id),eb=state.timer.entries.filter(e=>e.projectId===b.id);return picker==='Frequent'?eb.length-ea.length:picker==='Recent'?Math.max(0,...eb.map(e=>e.createdAt))-Math.max(0,...ea.map(e=>e.createdAt)):a.name.localeCompare(b.name);});
@@ -69,34 +71,48 @@ function Tymfelt(){
  if(!ready)return <View style={{flex:1,backgroundColor:colors.bg,padding:32,justifyContent:'center',gap:20}}>{loadError?<><T style={styles.title}>Your data is preserved</T><ErrorText message={loadError}/><Button title="Try again" onPress={load}/></>:<ActivityIndicator color={colors.orange}/>}</View>;
  return <View style={{flex:1,backgroundColor:colors.bg}}><View style={{flex:1,width:'100%',maxWidth:480,alignSelf:'center',paddingTop:Math.max(insets.top,Platform.OS==='web'?16:0)}}>
  <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{paddingHorizontal:24,paddingBottom:12}}>
- {tab==='Track'?<><View style={{height:44}}/>
- <View style={{paddingTop:8,gap:13}}>
- <T style={{textAlign:'center',fontSize:14,color:colors.muted}}>{today.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'}).toUpperCase()}</T>
+ {tab==='Track'?<><View style={{height:Platform.OS==='web'?40:Math.max(0,56-insets.top)}}/>
+ <View>
+ <View style={{gap:5,marginBottom:19}}>
+  <T style={{fontSize:14,lineHeight:17,letterSpacing:.7,color:colors.muted}}>A DAY IN STARS</T>
+  <T accessibilityRole="header" style={{fontSize:20,lineHeight:24,fontFamily:fonts.bold,color:colors.text}}>{today.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'}).toUpperCase()}</T>
+  <T style={{fontSize:11,lineHeight:13,letterSpacing:.22,color:colors.muted}}>One star lights up with every passing minute</T>
+ </View>
  <View style={{marginHorizontal:-24}}><DaySky state={state} day={today} now={now} compact onStart={!active&&!busy?()=>act(startNow):undefined}>
   {active?<View style={{alignItems:'center',width:'100%',gap:5}}>
     <ElapsedTimer timer={active} compact/>
-    <T style={{fontSize:11,color:'#8ACBFA',textAlign:'center',letterSpacing:1.88}}>{active.runningSince===null?'PAUSED':'IN PROGRESS'}</T>
-  </View>:<View pointerEvents="none" style={{minHeight:72,width:'100%',alignItems:'center',justifyContent:'center',gap:6}}>
-    <ElapsedTimer timer={null} compact/><T style={{fontSize:11,letterSpacing:1.88,color:colors.orange,textAlign:'center'}}>START NOW</T>
+    <T style={{fontSize:13,color:'#8ACBFA',textAlign:'center',letterSpacing:1.88}}>{active.runningSince===null?'PAUSED':'IN PROGRESS'}</T>
+  </View>:<View pointerEvents="none" style={{minHeight:64,width:'100%',alignItems:'center',justifyContent:'center',gap:6}}>
+    <ElapsedTimer timer={null} compact/><T style={{fontSize:13,letterSpacing:1.88,color:colors.orange,textAlign:'center'}}>START NOW</T>
   </View>}
  </DaySky></View>
- {active?<View style={{alignItems:'center',gap:8,paddingTop:2}}>
+ {active?<View style={{alignItems:'center',marginTop:16}}>
  <View style={{flexDirection:'row',gap:22,justifyContent:'center'}}>
  <Pressable accessibilityRole="button" accessibilityLabel={active.runningSince===null?'Resume':'Pause'} disabled={busy} onPress={()=>act(()=>commit(s=>({...s,timer:s.timer.active?.runningSince===null?resumeTimer(s.timer,Date.now()):pauseTimer(s.timer,Date.now())})))} style={({pressed})=>({width:62,height:62,borderRadius:31,borderWidth:1,borderColor:colors.line,alignItems:'center',justifyContent:'center',opacity:(pressed||busy)?0.6:1})}><SkyIcon name={active.runningSince===null?'play':'pause'} color={colors.text}/></Pressable>
  <Pressable accessibilityRole="button" accessibilityLabel="Stop" disabled={busy} onPress={()=>act(stop)} style={({pressed})=>({width:62,height:62,borderRadius:31,backgroundColor:colors.text,alignItems:'center',justifyContent:'center',opacity:(pressed||busy)?0.6:1})}><SkyIcon name="stop" color={colors.bg}/></Pressable>
- </View><View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',width:'100%',minHeight:44,marginTop:7}}><T style={{fontSize:13,color:colors.muted,flex:1}}>Remind me to stop/pause after 25min</T><Switch accessibilityLabel="25-minute reminder" value={state.reminder} disabled={busy} onValueChange={value=>act(async()=>{nextReminder.current=duration+25*60000;await commit(s=>({...s,reminder:value}));})} trackColor={{false:colors.line,true:colors.orange}} thumbColor="#FFFFFF"/></View>
- </View>:<View style={{height:24}}/>}
+ </View></View>:null}
+ <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',minHeight:44,marginTop:19,marginBottom:27,paddingRight:18,gap:12}}>
+  <T style={{fontSize:13,lineHeight:16,color:colors.muted,flex:1}}>Remind me to stop/pause after 25min</T>
+  <Pressable accessibilityRole="switch" accessibilityLabel="25-minute reminder" accessibilityState={{checked:state.reminder,disabled:busy}} disabled={busy} onPress={()=>act(async()=>{nextReminder.current=duration+25*60000;await commit(s=>({...s,reminder:!s.reminder}));})} style={({pressed})=>({width:48,height:44,justifyContent:'center',opacity:(pressed||busy)?0.65:1})}>
+   <View pointerEvents="none" style={{width:48,height:28,borderRadius:14,padding:4,backgroundColor:state.reminder?colors.orange:colors.line,alignItems:state.reminder?'flex-end':'flex-start',justifyContent:'center'}}><View style={{width:20,height:20,borderRadius:10,backgroundColor:'#FFFFFF'}}/></View>
+  </Pressable>
+ </View>
  <ErrorText message={error}/>
  <View style={{borderTopWidth:1,borderColor:colors.line,paddingTop:20,gap:20}}>
- <View style={{gap:5}}><T style={{fontSize:12,color:'#B4B0A8'}}>{today.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}</T><T style={{fontSize:17,fontFamily:fonts.semibold}}>Today’s activities</T></View>
- <View style={{flexDirection:'row',gap:24}}><View style={{flex:1,gap:2}}><T style={{fontSize:25,fontFamily:fonts.semibold}}>{shortDuration(totalToday)}</T><T style={{fontSize:12,color:'#B4B0A8'}}>Time logged</T></View><View style={{flex:1,gap:2}}><T style={{fontSize:25,fontFamily:fonts.semibold}}>{todayEntries.length}</T><T style={{fontSize:12,color:'#B4B0A8'}}>Activities</T></View></View>
+ <View style={{gap:23}}>
+  <View style={{gap:5}}>
+   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8,flexWrap:'wrap'}}><T style={{fontSize:12,lineHeight:15,color:colors.muted}}>{today.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}</T><T accessibilityLabel={`${starsLit} of ${starsTotal} stars lit today`} style={{fontSize:12,lineHeight:15,color:colors.muted,textAlign:'right',fontVariant:['tabular-nums']}}>{starsLit.toLocaleString()} / {starsTotal.toLocaleString()} stars(mins) lit</T></View>
+   <T accessibilityRole="header" style={{fontSize:17,lineHeight:21,fontFamily:fonts.semibold,color:'#F5F1E9'}}>Today’s activities</T>
+  </View>
+  <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center',gap:24}}><View style={{gap:2}}><T style={{fontSize:25,lineHeight:30,fontFamily:fonts.semibold,color:'#F5F1E9'}}>{shortDuration(totalToday)}</T><T style={{fontSize:12,lineHeight:15,color:colors.muted}}>Time logged</T></View><View style={{gap:2}}><T style={{fontSize:25,lineHeight:30,fontFamily:fonts.semibold,color:'#F5F1E9'}}>{todayEntries.length}</T><T style={{fontSize:12,lineHeight:15,color:colors.muted}}>Activities</T></View></View>
+ </View>
  <View style={{flexDirection:'row',height:6,overflow:'hidden',backgroundColor:colors.field}}>{distribution.map(c=><View key={c.name} style={{flex:c.duration/Math.max(1,elapsedToday),backgroundColor:c.color,borderRightWidth:distribution.length>1?1:0,borderColor:colors.bg}}/>)}</View>
- {!!todayEntries.length&&<View style={{backgroundColor:colors.surface,borderRadius:10,overflow:'hidden'}}>{todayEntries.map((entry,i)=>{const details=state.details[entry.id]??defaultDetails();return <Pressable key={entry.id} accessibilityRole="button" accessibilityLabel={`Edit ${entry.title}`} onPress={()=>setSheet({kind:'edit',id:entry.id})} style={{minHeight:69,padding:15,flexDirection:'row',gap:15,alignItems:'center',borderTopWidth:i?1:0,borderColor:colors.line}}><View style={{width:4,height:40,borderRadius:2,backgroundColor:categories.find(c=>c.name===details.category)?.color??colors.muted}}/><View style={{flex:1,gap:5}}><T style={{fontSize:15}}>{entry.title}</T><T style={{fontSize:12,color:colors.muted}}>{details.category} · {new Date(entry.createdAt).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}</T></View><T style={{fontSize:15,color:'#AAAAAA'}}>{shortDuration(elapsedMilliseconds(entry,entry.savedAt))}</T></Pressable>;})}</View>}
- <View><T style={{fontSize:15}}>Forgot to track something?</T><Pressable accessibilityRole="button" accessibilityLabel="Add past activity" onPress={()=>setSheet({kind:'manual'})} style={{minHeight:44,justifyContent:'center'}}><T style={{fontSize:14,color:colors.orange}}>Add past activity</T></Pressable></View>
+ {!!todayEntries.length&&<View style={{backgroundColor:colors.surface,borderRadius:10,overflow:'hidden'}}>{todayEntries.map((entry,i)=>{const details=state.details[entry.id]??defaultDetails();return <React.Fragment key={entry.id}>{i>0&&<View style={{height:1,marginLeft:28,backgroundColor:colors.line}}/>}<Pressable accessibilityRole="button" accessibilityLabel={`Edit ${entry.title}`} onPress={()=>setSheet({kind:'edit',id:entry.id})} style={({pressed})=>({minHeight:68,paddingVertical:13,paddingLeft:13,paddingRight:15,flexDirection:'row',gap:14,alignItems:'center',backgroundColor:pressed?'#292929':colors.surface})}><View style={{width:4,height:40,borderRadius:2,backgroundColor:categories.find(c=>c.name===details.category)?.color??colors.muted}}/><View style={{flex:1,minWidth:0,gap:5}}><T numberOfLines={2} style={{fontSize:15,lineHeight:18}}>{entry.title}</T><T style={{fontSize:12,lineHeight:15,color:colors.muted}}>{details.category} · {new Date(entry.createdAt).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}</T></View><T style={{fontSize:15,color:'#AAAAAA',textAlign:'right',fontVariant:['tabular-nums'],flexShrink:0}}>{shortDuration(elapsedMilliseconds(entry,entry.savedAt))}</T></Pressable></React.Fragment>;})}</View>}
+ <View><T style={{fontSize:16,lineHeight:19,color:'#F5F1E9'}}>Forgot to track something?</T><Pressable accessibilityRole="button" accessibilityLabel="Add past activity" onPress={()=>setSheet({kind:'manual'})} style={{minHeight:44,paddingTop:9,justifyContent:'flex-start'}}><T style={{fontSize:14,lineHeight:17,fontFamily:fonts.medium,color:colors.orange}}>Add past activity</T></Pressable></View>
  </View>
 </View></>:tab==='Activities'?<ActivitiesPage state={state} today={today} query={query} onQueryChange={setQuery} onEdit={id=>setSheet({kind:'edit',id})} onExport={()=>act(()=>exportCSV(csvExport(state)))} onOptions={()=>setSheet({kind:'options'})} onAdd={()=>setSheet({kind:'manual'})} busy={busy} error={error}/>:<Reports state={state} now={now} onEdit={id=>setSheet({kind:'edit',id})} onExport={()=>act(()=>exportCSV(csvExport(state)))}/>}
  </ScrollView>
- <View accessibilityRole="tablist" style={{flexDirection:'row',backgroundColor:'#211F1C',borderTopWidth:1,borderColor:colors.line,paddingBottom:Math.max(insets.bottom,12)}}>{(['Track','Activities','Summary'] as Tab[]).map((name,i)=><Pressable accessibilityRole="tab" accessibilityState={{selected:tab===name}} accessibilityLabel={name} key={name} onPress={()=>{setTab(name);setError('');}} style={{flex:1,minHeight:60,alignItems:'center',justifyContent:'center',gap:8}}>{tab===name&&<View style={{position:'absolute',top:0,width:36,height:2,backgroundColor:colors.orange,borderRadius:1}}/>}<Art name={(['track','activities','summary'] as const)[i]} tintColor={tab===name?colors.orange:colors.muted}/><T style={{fontSize:13,color:tab===name?colors.orange:colors.muted,fontFamily:tab===name?fonts.semibold:fonts.regular}}>{name}</T></Pressable>)}</View>
+ <View accessibilityRole="tablist" style={{flexDirection:'row',backgroundColor:'#211F1C',borderTopWidth:1,borderColor:colors.muted,paddingBottom:Math.max(insets.bottom,12)}}>{(['Track','Activities','Summary'] as Tab[]).map((name,i)=><Pressable accessibilityRole="tab" accessibilityState={{selected:tab===name}} accessibilityLabel={name} key={name} onPress={()=>{setTab(name);setError('');}} style={{flex:1,minHeight:60,alignItems:'center',justifyContent:'center',gap:8}}>{tab===name&&<View style={{position:'absolute',top:-1,width:36,height:3,backgroundColor:colors.orange,borderRadius:2}}/>}<Art name={(['track','activities','summary'] as const)[i]} tintColor={tab===name?colors.orange:colors.muted}/><T style={{fontSize:13,color:tab===name?colors.orange:colors.muted,fontFamily:tab===name?fonts.semibold:fonts.regular}}>{name}</T></Pressable>)}</View>
  <Sheet visible={sheet!==null} onClose={closeSheet} compact={sheet?.kind==='options'||sheet?.kind==='reminder'||sheet?.kind==='pick'}>
  {sheet?.kind==='options'&&<><T style={styles.title}>Settings</T><T style={{lineHeight:24,color:colors.muted}}>Your data stays in this browser on this device. Export a copy before clearing browser storage.</T><Button secondary title={state.reminder?'25-minute reminder on':'Remind me after 25 minutes'} disabled={busy} onPress={()=>act(()=>commit(s=>({...s,reminder:!s.reminder})))}/><Button secondary title="Add past activity" onPress={()=>setSheet({kind:'manual'})}/><Button title="Manage activities" onPress={()=>setSheet({kind:'library'})}/><Button secondary title="Export activities CSV" onPress={()=>act(()=>exportCSV(csvExport(state)))}/><T style={styles.muted}>Browser reminders appear in-app. Keep this page open; no background notification is promised.</T><ErrorText message={error}/></>}
  {sheet?.kind==='pick'&&<><View style={styles.row}><T style={styles.title}>Start activity</T><Button secondary title="Manage" onPress={()=>setSheet({kind:'library'})}/></View><View style={{flexDirection:'row',gap:8}}>{(['Recent','Frequent','All'] as const).map(p=><Pressable key={p} accessibilityRole="button" accessibilityState={{selected:p===picker}} onPress={()=>setPicker(p)} style={[styles.chip,p===picker&&styles.chipSelected]}><T style={{fontSize:14}}>{p}</T></Pressable>)}</View>{(picker==='All'?ordered:ordered.slice(0,6)).map(a=><Pressable key={a.id} accessibilityRole="button" accessibilityLabel={`Start ${a.name}`} disabled={busy||!!active} onPress={()=>act(()=>start(a))} style={{minHeight:50,flexDirection:'row',alignItems:'center',gap:12}}><View style={{width:9,height:9,borderRadius:5,backgroundColor:categories.find(c=>c.name===a.category)?.color}}/><T style={{flex:1}}>{a.name}</T><T style={{color:colors.orange}}>Start</T></Pressable>)}{!ordered.length&&<Button title="Create an activity" onPress={()=>setSheet({kind:'library'})}/>}<ErrorText message={error}/></>}
