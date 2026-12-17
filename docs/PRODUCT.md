@@ -10,9 +10,9 @@ Understand where your time goes and how that time feels. “Tracking life should
 
 Start a recent or frequent activity in one tap. Only one timer may exist, including while paused. Stop saves the entry before reflection. Timer timestamps survive reload and backgrounding; paused intervals do not add tracked duration. Optional 25-minute check-in offers pause, stop or continue.
 
-First activity automatically starts the day. Adding/editing/deleting an earlier manual entry recalculates its start. Gaps remain untracked. Search history by title, category, notes or tags. Manual entries have editable start/end times with validation.
+First activity automatically starts the day. Adding/editing/deleting an earlier manual entry recalculates its start. Gaps remain untracked. The activity form supports optional preset and custom tags. Search history by title, category, notes or tags. Manual entries have editable start/end times with validation.
 
-Reflection has three independent optional 1–5 dimensions: Satisfaction (how satisfied), Energy (how energized/depleted), Engagement (how absorbed). Engagement supersedes Meaning. Skipped values stay blank and never become zero or the midpoint. Week/month means exclude skipped values separately, with equal weight per rated entry rather than duration-weighting.
+Reflection stores three independent optional 1–5 ratings. The activity form displays Energy as a change from −2 to +2 and uses sliders for Satisfaction and Engagement. Engagement supersedes Meaning. Skipped values stay blank in storage and reports, including when a slider is untouched at its midpoint. Week/month means exclude skipped values separately, with equal weight per rated entry rather than duration-weighting.
 
 ## Categories
 

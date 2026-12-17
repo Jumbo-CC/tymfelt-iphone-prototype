@@ -68,33 +68,79 @@ for(const width of [320,390,430]){
       await page.reload({waitUntil:'networkidle'});
       await page.getByRole('button',{name:'Pause',exact:true}).waitFor();
     });
-    await check('stop saves and offers optional reflection',async()=>{
+    await check('stop saves and offers optional tags and reflection',async()=>{
       await page.waitForTimeout(1200);
       await page.getByRole('button',{name:'Stop',exact:true}).click();
       await page.getByText('TIME LOGGED',{exact:true}).waitFor();
       await page.getByRole('textbox',{name:'What did you do?'}).fill('Reading');
       await page.getByRole('button',{name:'Productive',exact:true}).click();
+      await page.getByRole('button',{name:'For fun',exact:true}).tap();
+      const couch=page.getByRole('button',{name:'Couch potato',exact:true});
+      await couch.tap();
+      await couch.tap();
+      assert.equal(await couch.getAttribute('aria-pressed'),'false');
+      await page.getByRole('button',{name:'create my own',exact:true}).tap();
+      await page.getByRole('textbox',{name:'New tag',exact:true}).fill(' book club ');
+      await page.getByRole('button',{name:'Add tag',exact:true}).tap();
+      assert.equal(await page.getByRole('button',{name:'book club',exact:true}).getAttribute('aria-pressed'),'true');
+      await page.getByRole('button',{name:'Energy −1',exact:true}).tap();
+      const satisfaction=page.getByRole('slider',{name:'How satisfied are you with this activity'});
+      const engagement=page.getByRole('slider',{name:'How engaged were you in this activity'});
+      assert.equal(await satisfaction.getAttribute('aria-valuetext'),'Not rated');
+      await satisfaction.press('End');
+      assert.equal(await satisfaction.getAttribute('aria-valuetext'),'5 of 5');
+      await engagement.tap();
+      assert.equal(await engagement.getAttribute('aria-valuetext'),'3 of 5');
+      await page.getByRole('button',{name:'Clear rating: How engaged were you in this activity',exact:true}).tap();
+      assert.equal(await engagement.getAttribute('aria-valuetext'),'Not rated');
       await page.getByRole('button',{name:'Save activity',exact:true}).click();
       await page.getByRole('button',{name:'Start activity',exact:true}).waitFor();
       await page.getByRole('button',{name:'Close sheet',exact:true}).waitFor({state:'hidden'});
       await page.getByRole('button',{name:'Edit Reading',exact:true}).scrollIntoViewIfNeeded();
       await page.screenshot({path:'qa-results/'+width+'-logged.png',fullPage:true});
     });
-    await check('activity history and editor',async()=>{
+    await check('activity editor restores saved tags and ratings',async()=>{
       await page.getByRole('tab',{name:'Activities',exact:true}).click();
       await page.getByRole('button',{name:'Edit Reading',exact:true}).click();
       await page.getByText('Edit activity',{exact:true}).waitFor();
+      const preset=page.getByRole('button',{name:'For fun',exact:true});
+      assert.equal(await preset.getAttribute('aria-pressed'),'true');
+      assert.equal(await page.getByRole('button',{name:'book club',exact:true}).getAttribute('aria-pressed'),'true');
+      assert.equal(await page.getByRole('button',{name:'Energy −1',exact:true}).getAttribute('aria-pressed'),'true');
+      assert.equal(await page.getByRole('slider',{name:'How satisfied are you with this activity'}).getAttribute('aria-valuetext'),'5 of 5');
+      assert.equal(await page.getByRole('slider',{name:'How engaged were you in this activity'}).getAttribute('aria-valuetext'),'Not rated');
+      await page.getByRole('heading',{name:'Edit activity',exact:true}).scrollIntoViewIfNeeded();
       await page.screenshot({path:'qa-results/'+width+'-edit.png',fullPage:true});
-      await page.getByRole('button',{name:'Close sheet',exact:true}).click();
-      await page.getByRole('button',{name:'Edit Reading',exact:true}).waitFor();
+      await preset.tap();
+      await page.getByRole('button',{name:'Save activity',exact:true}).click();
+      await page.getByRole('button',{name:'Close sheet',exact:true}).waitFor({state:'hidden'});
+      const row=page.getByRole('button',{name:'Edit Reading',exact:true});
+      const search=page.getByRole('textbox',{name:'Search activities'});
+      await search.fill('For fun');
+      await row.waitFor({state:'hidden'});
+      await search.fill('book club');
+      await row.waitFor();
+      await search.fill('');
     });
-    await check('manual logging entry available',async()=>{
+    await check('manual logging saves tags and skips untouched ratings',async()=>{
       const add=page.getByRole('button',{name:'Add past activity',exact:true});
       assert.match(await add.getByText('Add past activity',{exact:true}).evaluate(node=>getComputedStyle(node).fontFamily),/Inter_400Regular/);
       await page.getByRole('button',{name:'Add past activity',exact:true}).click();
       await page.getByText('Log my time manually',{exact:true}).waitFor();
       await page.screenshot({path:'qa-results/'+width+'-manual.png',fullPage:true});
-      await page.getByRole('button',{name:'Close sheet',exact:true}).click();
+      await page.getByRole('textbox',{name:'What did you do?'}).fill('Dinner');
+      await page.getByLabel('Start date & time',{exact:true}).fill('2020-02-20T13:00');
+      await page.getByLabel('End date & time',{exact:true}).fill('2020-02-20T14:00');
+      await page.getByRole('button',{name:'Cooking',exact:true}).tap();
+      await page.getByRole('button',{name:'create my own',exact:true}).tap();
+      await page.getByRole('textbox',{name:'New tag',exact:true}).fill('meal prep, freezer');
+      await page.getByRole('button',{name:'Save activity',exact:true}).tap();
+      await page.getByRole('button',{name:'Close sheet',exact:true}).waitFor({state:'hidden'});
+      await page.getByRole('button',{name:'Edit Dinner',exact:true}).tap();
+      assert.equal(await page.getByRole('button',{name:'Cooking',exact:true}).getAttribute('aria-pressed'),'true');
+      assert.equal(await page.getByRole('button',{name:'meal prep, freezer',exact:true}).getAttribute('aria-pressed'),'true');
+      assert.equal(await page.getByRole('slider',{name:'How satisfied are you with this activity'}).getAttribute('aria-valuetext'),'Not rated');
+      await page.getByRole('button',{name:'Close sheet',exact:true}).tap();
       await page.getByRole('button',{name:'Close sheet',exact:true}).waitFor({state:'hidden'});
     });
     await check('swipe and editor deletion confirm logged entries',async()=>{
