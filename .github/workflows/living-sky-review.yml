@@ -1,0 +1,28 @@
+name: Living Sky review build
+on:
+  push:
+    branches: [preview/dec-14-living-sky, preview/dec-14-integrated-track, preview/dec-14-track-fidelity, preview/dec-14-flow-consolidation, preview/dec-15-figma-alignment, preview/dec-15-fidelity-rebuild, staging]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+        env:
+          TZ: America/Los_Angeles
+      - run: npm run export:local
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tymfelt-living-sky-web
+          path: dist/
+          include-hidden-files: true
+          if-no-files-found: error
