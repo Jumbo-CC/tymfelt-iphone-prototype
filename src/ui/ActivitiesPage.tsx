@@ -3,7 +3,7 @@ import { View, Pressable, TextInput, StyleSheet } from 'react-native';
 import { activityGroups, categories, dateKey, defaultDetails, shortDuration } from '../core/activities';
 import type { AppState } from '../core/activities';
 import { elapsedMilliseconds } from '../core/timer';
-import { Art, Button, ErrorText, T, colors, fonts } from './components';
+import { Art, Button, ErrorText, T, colors, fonts, useContentInsets } from './components';
 import SwipeActivityRow from './SwipeActivityRow';
 
 type Props = {
@@ -27,10 +27,11 @@ function dateHeading(day: Date, today: Date) {
 }
 
 export default function ActivitiesPage({ state, today, query, onQueryChange, onEdit, onDelete, onExport, onOptions, onAdd, busy, error }: Props) {
+  const {trailing} = useContentInsets();
   const groups = useMemo(() => activityGroups(state, query), [state, query]);
   const [swiped, setSwiped] = useState<string | null>(null);
   return <View style={{paddingTop:48}}>
-    <View style={s.headingRow}>
+    <View style={[s.headingRow,{paddingRight:trailing}]}>
       <T accessibilityRole="header" style={s.title}>Activities</T>
       <View style={s.headerActions}>
         <Pressable accessibilityRole="button" accessibilityLabel="Export" disabled={busy} onPress={onExport} style={({pressed}) => [s.export, (pressed || busy) && {opacity: .55}]}><T style={s.exportText}>Export</T></Pressable>

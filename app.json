@@ -2,6 +2,7 @@
   "expo": {
     "name": "Tymfelt",
     "slug": "tymfelt",
+    "icon": "./assets/Tymfelt-AppIcon-1024.png",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
@@ -9,6 +10,7 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.tymfelt.app",
+      "appleTeamId": "QFA9L6N5H4",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       },

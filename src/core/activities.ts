@@ -15,7 +15,7 @@ export type Category = typeof categories[number]['name'];
 export type Feelings = { energy: number | null; satisfaction: number | null; engagement: number | null };
 export type Details = { category: Category; notes: string; tags: string[]; feelings: Feelings | null };
 export type Reflection = { energy: number; notes: string; completed: boolean; savedAt: number };
-export type AppState = { version: 2; catalog: Activity[]; timer: TimerState; details: Record<string, Details>; reflections: Record<string, Reflection>; reminder: boolean };
+export type AppState = { version: 2; catalog: Activity[]; timer: TimerState; details: Record<string, Details>; reflections: Record<string, Reflection>; reminder: boolean; reminderAt?: number };
 export type Activity = { id: string; name: string; category: Category; archived: boolean };
 export const initialCatalog = (): Activity[] => [['focus','Focused work','Productive'],['read','Reading','Productive'],['daily','Daily routine','Daily living'],['social','Social media','Leisure'],['walk','Walking','Health & fitness'],['connect','Time together','Relationships'],['sleep','Sleep','Rest & sleep']].map(([id,name,category])=>({id,name,category:category as Category,archived:false}));
 export const initialState = (): AppState => ({ version: 2, catalog: initialCatalog(), timer: emptyState(), details: {}, reflections: {}, reminder: false });
@@ -114,6 +114,7 @@ export function decodeApp(raw: string): AppState {
   if(!Array.isArray(data.catalog)) throw new Error('Invalid activity library.');
   const ids=new Set<string>();
   for(const a of data.catalog){if(!a || typeof a.id!=='string' || !a.id || ids.has(a.id) || typeof a.name!=='string' || !a.name.trim() || a.name.length>120 || typeof a.archived!=='boolean' || !categories.some(c=>c.name===a.category)) throw new Error('Invalid activity library.');ids.add(a.id);}
+  if (!Number.isSafeInteger(data.reminderAt) || data.reminderAt <= 0) delete data.reminderAt;
   data.timer = decodeState(JSON.stringify(data.timer));
   for (const entry of data.timer.entries) validateDetails(data.details[entry.id]);
   for (const [key,value] of Object.entries(data.reflections) as [string,Reflection][]) {

@@ -7,10 +7,17 @@ export async function requestReminder() {
   const permissions=await Notifications.requestPermissionsAsync();
   if(!permissions.granted) throw new Error('Enable notifications for Tymfelt in iPhone Settings to use reminders.');
 }
-export async function syncReminder(timer:Timer|null,enabled:boolean) {
+// Serialize replacements so an older schedule cannot finish after a pause or stop.
+let queue = Promise.resolve();
+export function syncReminder(timer:Timer|null,enabled:boolean,target:number) {
+  const operation = queue.then(()=>replaceReminder(timer,enabled,target));
+  queue = operation.catch(()=>undefined);
+  return operation;
+}
+async function replaceReminder(timer:Timer|null,enabled:boolean,target:number) {
   await Notifications.cancelScheduledNotificationAsync(identifier);
   if(!enabled||!timer||timer.runningSince===null)return;
-  const remaining=25*60*1000-elapsedMilliseconds(timer,Date.now());
+  const remaining=target-elapsedMilliseconds(timer,Date.now());
   if(remaining<=0)return;
   await Notifications.scheduleNotificationAsync({identifier,content:{title:'A moment to check in',body:'You’ve been tracking for 25 minutes. Keep going, pause, or log your activity.',sound:true},trigger:{type:Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,seconds:Math.max(1,Math.ceil(remaining/1000)),repeats:false}});
 }

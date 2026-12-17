@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Text, View, Pressable, TextInput, StyleSheet, Modal, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
+import { useWindowDimensions, Text, View, Pressable, TextInput, StyleSheet, Modal, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
 import type { TextProps, TextInputProps, TextStyle } from 'react-native';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -23,12 +23,24 @@ export function TimerButton({ kind, title, onPress, disabled }: {kind: 'idle'|'s
     <T style={{fontFamily:fonts.bold,fontSize:kind==='stop'?20:16,color:kind==='start'?colors.green:kind==='stop'?colors.red:kind==='idle'?'#666':'#DDD'}}>{title}</T>
   </Pressable>;
 }
+// A floating status display can leave the regular top inset at zero.
+export function useContentInsets() {
+  const insets = useSafeAreaInsets({cornerAdaptation:'vertical'});
+  const regular = useSafeAreaInsets();
+  const {width} = useWindowDimensions();
+  // Only the trailing controls need to clear the status display. The centered
+  // 480-point content column already provides clearance on wider windows.
+  const gutter = Math.max(0,(width-480)/2);
+  const trailing = Platform.OS==='ios' && regular.top===0 ? Math.max(0,76-gutter) : 0;
+  return {...regular,top:insets.top,trailing};
+}
 export function Sheet({ visible, onClose, children, compact=false, contentKey }: { visible:boolean; onClose:()=>void; children:React.ReactNode; compact?:boolean; contentKey?:string }) {
-  const insets=useSafeAreaInsets();
+  const insets=useContentInsets();
+  const {height}=useWindowDimensions();
   return <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose} statusBarTranslucent>
     <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} style={{flex:1,backgroundColor:'#0009',justifyContent:'flex-end'}}>
-      <View style={{maxHeight:'94%',height:compact?undefined:'94%',backgroundColor:'#211F1C',borderTopLeftRadius:28,borderTopRightRadius:28,width:'100%',maxWidth:480,alignSelf:'center',paddingBottom:Math.max(16,insets.bottom)}}>
-        <View style={{height:40,alignItems:'center',justifyContent:'center'}}><View style={{width:36,height:4,backgroundColor:colors.line,borderRadius:2}}/><Pressable accessibilityRole="button" accessibilityLabel="Close sheet" onPress={onClose} style={{position:'absolute',right:12,minHeight:44,minWidth:64,alignItems:'center',justifyContent:'center'}}><T style={{color:colors.muted,fontSize:13}}>Close</T></Pressable></View>
+      <View style={{maxHeight:Math.min(height*.94,height-insets.top),height:compact?undefined:'94%',backgroundColor:'#211F1C',borderTopLeftRadius:28,borderTopRightRadius:28,width:'100%',maxWidth:480,alignSelf:'center',paddingBottom:Math.max(16,insets.bottom)}}>
+        <View style={{height:40,alignItems:'center',justifyContent:'center'}}><View style={{width:36,height:4,backgroundColor:colors.line,borderRadius:2}}/><Pressable accessibilityRole="button" accessibilityLabel="Close sheet" onPress={onClose} style={{position:'absolute',right:12+insets.trailing,minHeight:44,minWidth:64,alignItems:'center',justifyContent:'center'}}><T style={{color:colors.muted,fontSize:13}}>Close</T></Pressable></View>
         <ScrollView key={contentKey} keyboardShouldPersistTaps="handled" contentContainerStyle={{paddingHorizontal:24,paddingTop:16,paddingBottom:24,gap:30}}>{children}</ScrollView>
       </View>
     </KeyboardAvoidingView>
