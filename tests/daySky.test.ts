@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {initialState,saveManual,defaultDetails,dayBounds} from '../src/core/activities.ts';
+import {initialState,saveManual,defaultDetails,dayBounds,periodBounds} from '../src/core/activities.ts';
 import {startTimer,pauseTimer,resumeTimer} from '../src/core/timer.ts';
-import {daySky,MINUTE} from '../src/core/daySky.ts';
+import {daySky,MINUTE,summarySky} from '../src/core/daySky.ts';
 const day=new Date(2026,11,14),[start,end]=dayBounds(day);
 const at=(n:number)=>start+n*MINUTE;
 test('midnight is dark, elapsed minutes light even without a timer',()=>{
@@ -39,4 +39,31 @@ test('calendar day length follows daylight saving boundaries',()=>{
    const [a,b]=dayBounds(d);const sky=daySky(initialState(),d,b);
    assert.equal(sky.total,(b-a)/MINUTE);assert.equal(sky.elapsed,sky.total);
  }
+});
+
+test('Summary preserves 1,440 positions across calendar periods of different lengths',()=>{
+ for(const [date,period] of [
+   [new Date(2026,2,8),'Day'], [new Date(2026,2,8),'Week'],
+   [new Date(2026,1,1),'Month'], [new Date(2028,1,1),'Month'],
+   [new Date(2026,3,1),'Month'], [new Date(2026,2,1),'Month'],
+ ] as const){
+   const [from,to]=periodBounds(date,period);
+   assert.equal(summarySky(initialState(),from,to,from).elapsed,0);
+   const halfway=summarySky(initialState(),from,to,(from+to)/2);
+   assert.equal(halfway.total,1440);
+   assert.equal(halfway.elapsed,720);
+   assert.equal(halfway.stars[719],'untracked');
+   assert.equal(halfway.stars[720],'future');
+   assert.equal(summarySky(initialState(),from,to,to).elapsed,1440);
+ }
+});
+
+test('Summary assigns weekly stars by actual coverage and leaves the current interval dark',()=>{
+ const [from,to]=periodBounds(day,'Week');
+ const t=(minutes:number)=>from+minutes*MINUTE;
+ let state=saveManual(initialState(),'first','Read',{...defaultDetails(),category:'Leisure'},t(0),t(3.5),t(21));
+ state=saveManual(state,'second','Work',{...defaultDetails(),category:'Productive'},t(7),t(11),t(21));
+ state={...state,timer:startTimer(state.timer,'live','Sleep',t(14),'sleep')};
+ assert.deepEqual(summarySky(state,from,to,t(20)).stars.slice(0,4),['untracked','Productive','future','future']);
+ assert.deepEqual(summarySky(state,from,to,t(21)).stars.slice(0,4),['untracked','Productive','Rest & sleep','future']);
 });

@@ -78,7 +78,7 @@ function Tymfelt(){
   <T accessibilityRole="header" style={{fontSize:20,lineHeight:24,fontFamily:fonts.bold,color:colors.text}}>{today.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'}).toUpperCase()}</T>
   <T style={{fontSize:11,lineHeight:13,letterSpacing:.22,color:colors.muted}}>One star lights up with every passing minute</T>
  </View>
- <View style={{marginHorizontal:-24}}><DaySky state={state} day={today} now={now} compact onStart={!active&&!busy?()=>act(startNow):undefined}>
+ <View style={{marginHorizontal:-24}}><DaySky state={state} day={today} now={now} onStart={!active&&!busy?()=>act(startNow):undefined}>
   {active?<View style={{alignItems:'center',width:'100%',gap:5}}>
     <ElapsedTimer timer={active} compact/>
     <T style={{fontSize:13,color:'#8ACBFA',textAlign:'center',letterSpacing:1.88}}>{active.runningSince===null?'PAUSED':'IN PROGRESS'}</T>

@@ -84,7 +84,6 @@ for(const width of [320,390,430]){
       await page.getByRole('tab',{name:'Summary',exact:true}).click();
       await page.getByText('Where time goes',{exact:true}).waitFor();
       await page.getByText('Your day in stars',{exact:true}).waitFor();
-      await page.getByText('IN PROGRESS',{exact:true}).waitFor();
       const stars=page.getByText(/^[\d,]+ \/ [\d,]+ stars lit$/);
       await stars.waitFor();
       const skyBox=await stars.boundingBox(),chartBox=await page.getByText('Total time tracked today',{exact:true}).boundingBox();
@@ -92,6 +91,7 @@ for(const width of [320,390,430]){
       assert.equal(await page.getByRole('button',{name:'Next',exact:true}).isDisabled(),true);
       for(const name of ['Week','Month']){
         await page.getByRole('button',{name,exact:true}).click();
+        await page.getByRole('heading',{name:'Your '+name.toLowerCase()+' in stars',exact:true}).waitFor();
         await page.getByText(name==='Week'?'Weekly rhythm':'Monthly rhythm',{exact:true}).waitFor();
         assert.equal(await page.getByText('Your day in stars',{exact:true}).count(),0);
       }
@@ -102,6 +102,7 @@ for(const width of [320,390,430]){
     });
     await check('populated historical Summary, category focus and feeling filters',async()=>{
       // Seed a disposable browser context with valid saved entries, never the hosted prototype.
+      await page.clock.setFixedTime(new Date('2026-04-15T20:00:00Z'));
       await page.evaluate(()=>{
         const key='tymfelt.preview.v2',state=JSON.parse(localStorage.getItem(key));
         const yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);yesterday.setHours(0,0,0,0);
@@ -127,20 +128,23 @@ for(const width of [320,390,430]){
       await page.reload({waitUntil:'networkidle'});
       await page.getByRole('tab',{name:'Summary',exact:true}).click();
       await page.getByRole('button',{name:'Previous',exact:true}).click();
-      await page.getByText('COMPLETED',{exact:true}).waitFor();
+      await page.getByText('24h · 1,440 stars',{exact:true}).waitFor();
       await page.getByText('19h tracked',{exact:true}).waitFor();
       await page.getByText('8 activities',{exact:true}).waitFor();
       await page.getByText('Total time tracked that day',{exact:true}).waitFor();
       await page.getByText('Selected day vs. previous day',{exact:true}).waitFor();
-      async function expectStars(count,color){
-        await page.waitForFunction(({count,color})=>Array.from(document.images).some(image=>{
+      async function expectStars(count,color,scattered=false){
+        await page.waitForFunction(({count,color,scattered})=>Array.from(document.images).some(image=>{
           const prefix='data:image/svg+xml;utf8,';
           if(!image.src.startsWith(prefix))return false;
           const svg=new DOMParser().parseFromString(decodeURIComponent(image.src.slice(prefix.length)),'image/svg+xml');
           if(svg.documentElement.getAttribute('viewBox')!=='0 0 400 400')return false;
           const stars=Array.from(svg.querySelectorAll('circle:not([fill="none"])'));
-          return stars.length===count&&(!color||stars.every(star=>star.getAttribute('fill')===color));
-        }),{count,color});
+          if(stars.length!==count||color&&stars.some(star=>star.getAttribute('fill')!==color))return false;
+          if(!scattered)return true;
+          const quadrants=new Set(stars.map(star=>Number(+star.getAttribute('cx')>=200)+2*Number(+star.getAttribute('cy')>=200)));
+          return quadrants.size===4;
+        }),{count,color,scattered});
       }
       for(const [name,count,color] of [
         ['Daily living',120,'#96969F'],
@@ -150,18 +154,19 @@ for(const width of [320,390,430]){
         ['Productivity',360,'#0A84FF'],
         ['Rest & sleep',420,'#B1A0E5'],
       ]){
-        await page.getByRole('button',{name:`${name}, ${count} minutes. Isolate stars`,exact:true}).tap();
+        await page.getByRole('button',{name:`${name}, ${count/60}h, ${count} stars. Isolate stars`,exact:true}).tap();
         await page.getByRole('heading',{name,exact:true}).waitFor();
-        await page.getByText(`${count} MINUTES`,{exact:true}).waitFor();
+        await page.getByText(`${count/60}h · ${count} stars`,{exact:true}).waitFor();
         await expectStars(count,color);
       }
-      await page.getByRole('button',{name:'Rest & sleep, 420 minutes. Show all stars',exact:true}).tap();
+      await page.getByRole('button',{name:'Rest & sleep, 7h, 420 stars. Show all stars',exact:true}).tap();
       await page.getByText('Your day in stars',{exact:true}).waitFor();
       await expectStars(1440);
-      await page.getByRole('button',{name:/^Stars lit,/}).click();
-      await page.getByText('Untracked',{exact:true}).waitFor();
+      await page.getByRole('button',{name:'Untracked, 5h, 300 stars. Isolate stars',exact:true}).tap();
+      await page.getByRole('heading',{name:'Untracked',exact:true}).waitFor();
+      await page.getByText('5h · 300 stars',{exact:true}).waitFor();
       await expectStars(300,'#E8DFCB');
-      await page.getByRole('button',{name:/^Stars lit,/}).click();
+      await page.getByRole('button',{name:'Untracked, 5h, 300 stars. Show all stars',exact:true}).tap();
       await page.getByText('Your day in stars',{exact:true}).waitFor();
       const design=page.getByRole('button',{name:'Filter Design',exact:true});
       await page.getByRole('button',{name:'View activity ratings',exact:true}).click();
@@ -185,15 +190,34 @@ for(const width of [320,390,430]){
       }
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
       await page.getByRole('button',{name:'Previous',exact:true}).click();
-      await page.getByRole('button',{name:'Leisure, 0 minutes. Isolate stars',exact:true}).tap();
+      await page.getByRole('button',{name:'Leisure, 0m, 0 stars. Isolate stars',exact:true}).tap();
       await page.getByRole('heading',{name:'Leisure',exact:true}).waitFor();
-      await page.getByText('0 MINUTES',{exact:true}).waitFor();
+      await page.getByText('0m · 0 stars',{exact:true}).waitFor();
       await expectStars(0);
-      await page.getByRole('button',{name:'Leisure, 0 minutes. Show all stars',exact:true}).tap();
+      await page.getByRole('button',{name:'Leisure, 0m, 0 stars. Show all stars',exact:true}).tap();
       await page.getByRole('heading',{name:'Your day in stars',exact:true}).waitFor();
       await page.getByRole('button',{name:'Next',exact:true}).click();
+      await page.getByRole('button',{name:'Productivity, 6h, 360 stars. Isolate stars',exact:true}).tap();
+      await page.getByRole('button',{name:'Week',exact:true}).click();
+      await page.getByText('6h · 52 stars',{exact:true}).waitFor();
+      await page.getByText(/^1 star per 7 min/).waitFor();
+      await expectStars(52,'#0A84FF',true);
+      await page.getByRole('button',{name:'Month',exact:true}).click();
+      await page.getByText('6h · 12 stars',{exact:true}).waitFor();
+      await page.getByText(/^1 star per 30 min/).waitFor();
+      await expectStars(12,'#0A84FF');
+      await page.getByRole('button',{name:'Productivity, 6h, 12 stars. Show all stars',exact:true}).tap();
+      await page.getByRole('heading',{name:'Your month in stars',exact:true}).waitFor();
+      await page.screenshot({path:'qa-results/'+width+'-summary-month.png',fullPage:true});
+      await page.getByRole('button',{name:'Previous',exact:true}).click();
+      await page.getByText('1,440 / 1,440 stars lit',{exact:true}).waitFor();
+      await expectStars(1440);
       await page.getByRole('button',{name:'Next',exact:true}).click();
-      await page.getByText('IN PROGRESS',{exact:true}).waitFor();
+      await page.getByRole('button',{name:'Week',exact:true}).click();
+      await page.screenshot({path:'qa-results/'+width+'-summary-week.png',fullPage:true});
+      await page.getByRole('button',{name:'Previous',exact:true}).click();
+      await page.getByText('1,440 / 1,440 stars lit',{exact:true}).waitFor();
+      await expectStars(1440);
     });
     await check('no uncaught browser errors',async()=>assert.deepEqual(errors,[]));
   }catch(e){results.push({width,name:'browser setup or flow',pass:false,error:String(e)});console.log('FAIL',width,String(e))}
