@@ -24,6 +24,11 @@
       "expo-font",
       "expo-notifications"
     ],
-    "owner": "jumboccs-team"
+    "owner": "jumboccs-team",
+    "extra": {
+      "eas": {
+        "projectId": "cd11710a-bcf5-4a53-8215-b53e137dc2a6"
+      }
+    }
   }
 }
