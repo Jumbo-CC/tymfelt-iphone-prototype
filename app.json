@@ -23,6 +23,7 @@
     "plugins": [
       "expo-font",
       "expo-notifications"
-    ]
+    ],
+    "owner": "jumboccs-team"
   }
 }
