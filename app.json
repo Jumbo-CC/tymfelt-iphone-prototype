@@ -1,17 +1,18 @@
 {
   "expo": {
-    "name": "Tymfelt Prototype",
-    "slug": "tymfelt-private-prototype",
-    "version": "0.1.0",
+    "name": "Tymfelt",
+    "slug": "tymfelt",
+    "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
-    "scheme": "tymfelt-prototype",
+    "scheme": "tymfelt",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.tymfelt.prototype",
+      "bundleIdentifier": "com.tymfelt.app",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
-      }
+      },
+      "buildNumber": "1"
     },
     "web": {
       "bundler": "metro"
