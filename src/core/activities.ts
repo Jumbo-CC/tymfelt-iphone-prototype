@@ -158,6 +158,12 @@ export function archiveActivity(state:AppState,id:string):AppState {
   if(!state.catalog.some(a=>a.id===id))throw new Error('Activity not found.');
   return {...state,catalog:state.catalog.map(a=>a.id===id?{...a,archived:!a.archived}:a)};
 }
+export function deleteCatalogActivity(state: AppState, id: string): AppState {
+  if(state.timer.active?.projectId===id)throw new Error('Stop this activity before deleting it.');
+  if(!state.catalog.some(activity=>activity.id===id))throw new Error('Activity not found.');
+  const entries=state.timer.entries.map(entry=>entry.projectId===id?{...entry,projectId:null}:entry);
+  return {...state,catalog:state.catalog.filter(activity=>activity.id!==id),timer:{...state.timer,entries}};
+}
 export function mergeActivities(state:AppState,from:string,to:string):AppState {
   const target=state.catalog.find(a=>a.id===to&&!a.archived);
   if(from===to||!target||!state.catalog.some(a=>a.id===from))throw new Error('Choose a different active activity.');

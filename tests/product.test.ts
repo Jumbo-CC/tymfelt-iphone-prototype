@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {initialState,defaultDetails,putActivity,archiveActivity,mergeActivities,linkActivity,saveManual,editEntry,deleteActivity,summarize,periodReport,periodBounds,decodeApp,validateDetails} from '../src/core/activities.ts';
+import {initialState,defaultDetails,putActivity,archiveActivity,deleteCatalogActivity,mergeActivities,linkActivity,saveManual,editEntry,deleteActivity,summarize,periodReport,periodBounds,decodeApp,validateDetails} from '../src/core/activities.ts';
+import {startTimer} from '../src/core/timer.ts';
 const at=(d:number,h:number)=>new Date(2026,11,d,h).getTime();
 const now=at(10,20),day=new Date(at(10,12));
 const details={...defaultDetails(),category:'Productive' as const,feelings:{satisfaction:4,energy:null,engagement:null}};
@@ -17,6 +18,15 @@ test('rename, archive, restore and merge retain durations and independent rating
  s=archiveActivity(s,'read');s=mergeActivities(s,'read','focus');assert.equal(s.timer.entries[0].projectId,'focus');assert.deepEqual(s.timer.entries[0].segments,before);assert.deepEqual(s.details.a.feelings,details.feelings);assert.equal(s.catalog.some(a=>a.id==='read'),false);
 });
 test('activity validation rejects duplicate names and invalid merges',()=>{assert.throws(()=>putActivity(initialState(),'x','Reading','Productive'));assert.throws(()=>mergeActivities(initialState(),'read','read'));assert.throws(()=>putActivity(initialState(),'x',' ','Productive'));});
+test('deleting a library activity keeps its logged time and details through reload',()=>{
+ const before=entry();
+ const running={...before,timer:startTimer(before.timer,'running','Reading',now,'read')};
+ assert.throws(()=>deleteCatalogActivity(running,'read'),/Stop this activity/);
+ const after=decodeApp(JSON.stringify(deleteCatalogActivity(before,'read')));
+ assert.equal(after.catalog.some(activity=>activity.id==='read'),false);
+ assert.deepEqual(after.timer.entries,[{...before.timer.entries[0],projectId:null}]);
+ assert.deepEqual(after.details,before.details);
+});
 test('manual timing edits recalculate day start and gaps, reject overlaps',()=>{
  let s=entry();s=linkActivity(saveManual(s,'b','Walking',{...defaultDetails(),category:'Health & fitness'},at(10,10),at(10,11),now),'b');
  s=editEntry(s,'a','Reading',details,at(10,7),at(10,9),now);assert.equal(summarize(s,day,now).first,at(10,7));assert.equal(summarize(s,day,now).unlogged,3600000);

@@ -10,6 +10,20 @@ for(const width of [320,390,430]){
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   async function check(name,fn){try{await fn();results.push({width,name,pass:true});console.log('PASS',width,name)}catch(e){results.push({width,name,pass:false,error:String(e)});console.log('FAIL',width,name,String(e))}}
+ async function swipe(row, dx, dy=0){
+   await row.scrollIntoViewIfNeeded();
+   const box=await row.boundingBox();
+   assert(box,'Expected a visible row to swipe');
+   const x=box.x+box.width*.62, y=box.y+box.height/2;
+   const session=await ctx.newCDPSession(page);
+   try{
+     await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+     for(let i=1;i<=5;i++){
+       await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+dx*i/5,y:y+dy*i/5}]});
+     }
+     await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+   }finally{await session.detach();}
+ }
   try{
     await page.goto('http://127.0.0.1:4173/',{waitUntil:'networkidle'});
     await page.getByRole('button',{name:'Start activity',exact:true}).waitFor({timeout:30000});
@@ -75,10 +89,65 @@ for(const width of [320,390,430]){
       await page.getByRole('button',{name:'Edit Reading',exact:true}).waitFor();
     });
     await check('manual logging entry available',async()=>{
+      const add=page.getByRole('button',{name:'Add past activity',exact:true});
+      assert.match(await add.getByText('Add past activity',{exact:true}).evaluate(node=>getComputedStyle(node).fontFamily),/Inter_400Regular/);
       await page.getByRole('button',{name:'Add past activity',exact:true}).click();
       await page.getByText('Log my time manually',{exact:true}).waitFor();
       await page.screenshot({path:'qa-results/'+width+'-manual.png',fullPage:true});
       await page.getByRole('button',{name:'Close sheet',exact:true}).click();
+      await page.getByRole('button',{name:'Close sheet',exact:true}).waitFor({state:'hidden'});
+    });
+    await check('swipe and editor deletion confirm logged entries',async()=>{
+      const row=page.getByRole('button',{name:'Edit Reading',exact:true});
+      const action=page.getByRole('button',{name:'Delete Reading',exact:true});
+      await swipe(row,-105);
+      await action.tap();
+      await page.getByRole('heading',{name:'Delete activity?',exact:true}).waitFor();
+      await page.getByRole('button',{name:'Keep activity',exact:true}).tap();
+      await page.getByRole('button',{name:'Close sheet',exact:true}).waitFor({state:'hidden'});
+      await row.tap();
+      await page.getByRole('heading',{name:'Edit activity',exact:true}).waitFor();
+      await page.getByRole('textbox',{name:'Notes',exact:true}).fill('A note to keep when cancelling');
+      await page.getByRole('button',{name:'Delete activity',exact:true}).tap();
+      await page.getByRole('heading',{name:'Delete activity?',exact:true}).waitFor();
+      await page.getByRole('button',{name:'Keep activity',exact:true}).tap();
+      assert.equal(await page.getByRole('textbox',{name:'Notes',exact:true}).inputValue(),'A note to keep when cancelling');
+      await page.getByRole('button',{name:'Close sheet',exact:true}).tap();
+      await page.getByRole('button',{name:'Close sheet',exact:true}).waitFor({state:'hidden'});
+      await swipe(row,-105);
+      await action.tap();
+      await page.getByRole('button',{name:'Confirm delete',exact:true}).tap();
+      await row.waitFor({state:'hidden'});
+      await page.getByRole('button',{name:'Close sheet',exact:true}).waitFor({state:'hidden'});
+    });
+    await check('activity library opens details and confirms both delete paths',async()=>{
+      await page.getByRole('button',{name:'Manage activities',exact:true}).tap();
+      await page.getByRole('heading',{name:'Manage activities',exact:true}).waitFor();
+      await page.getByRole('button',{name:'Create activity',exact:true}).tap();
+      await page.getByRole('textbox',{name:'Activity name',exact:true}).fill('Music rehearsal');
+      await page.getByRole('button',{name:'Create activity',exact:true}).tap();
+      await page.getByRole('button',{name:'Edit Music rehearsal',exact:true}).tap();
+      await page.getByRole('heading',{name:'Activity details',exact:true}).waitFor();
+      await page.getByRole('textbox',{name:'Activity name',exact:true}).fill('Guitar practice');
+      await page.getByRole('button',{name:'Leisure',exact:true}).tap();
+      await page.getByRole('button',{name:'Save changes',exact:true}).tap();
+      const row=page.getByRole('button',{name:'Edit Guitar practice',exact:true});
+      await row.getByText('Leisure',{exact:true}).waitFor();
+      await swipe(row,-4,-70);
+      const action=page.getByRole('button',{name:'Delete Guitar practice',exact:true});
+      assert.equal(await action.count(),0,'Vertical scrolling must not reveal delete');
+      await swipe(row,-105);
+      await action.tap();
+      await page.getByRole('heading',{name:'Delete activity?',exact:true}).waitFor();
+      await page.getByRole('button',{name:'Keep activity',exact:true}).tap();
+      await row.tap();
+      await page.getByRole('button',{name:'Delete activity',exact:true}).tap();
+      await page.getByRole('heading',{name:'Delete activity?',exact:true}).waitFor();
+      await page.getByRole('button',{name:'Confirm delete',exact:true}).tap();
+      await page.getByRole('heading',{name:'Manage activities',exact:true}).waitFor();
+      await row.waitFor({state:'hidden'});
+      await page.getByRole('button',{name:'Close sheet',exact:true}).tap();
+      await page.getByRole('button',{name:'Close sheet',exact:true}).waitFor({state:'hidden'});
     });
     await check('day/week/month reports render',async()=>{
       await page.getByRole('tab',{name:'Summary',exact:true}).click();

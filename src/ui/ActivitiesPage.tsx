@@ -1,9 +1,10 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { View, Pressable, TextInput, StyleSheet } from 'react-native';
 import { activityGroups, categories, dateKey, defaultDetails, shortDuration } from '../core/activities';
 import type { AppState } from '../core/activities';
 import { elapsedMilliseconds } from '../core/timer';
 import { Art, Button, ErrorText, T, colors, fonts } from './components';
+import SwipeActivityRow from './SwipeActivityRow';
 
 type Props = {
   state: AppState;
@@ -11,8 +12,10 @@ type Props = {
   query: string;
   onQueryChange: (value: string) => void;
   onEdit: (id: string) => void;
+  onDelete: (id: string) => void;
   onExport: () => void;
   onOptions: () => void;
+  onManage: () => void;
   onAdd: () => void;
   busy: boolean;
   error: string;
@@ -24,17 +27,21 @@ function dateHeading(day: Date, today: Date) {
   return `${weekday}, ${month} ${day.getDate()}, ${day.getFullYear()}`;
 }
 
-export default function ActivitiesPage({ state, today, query, onQueryChange, onEdit, onExport, onOptions, onAdd, busy, error }: Props) {
+export default function ActivitiesPage({ state, today, query, onQueryChange, onEdit, onDelete, onExport, onOptions, onManage, onAdd, busy, error }: Props) {
   const groups = useMemo(() => activityGroups(state, query), [state, query]);
+  const [swiped, setSwiped] = useState<string | null>(null);
   return <View style={{paddingTop:48}}>
     <View style={s.headingRow}>
       <T accessibilityRole="header" style={s.title}>Activities</T>
-      <Pressable accessibilityRole="button" accessibilityLabel="Export" disabled={busy} onPress={onExport} style={({pressed}) => [s.export, (pressed || busy) && {opacity: .55}]}><T style={s.exportText}>Export</T></Pressable>
+      <View style={s.headerActions}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Export" disabled={busy} onPress={onExport} style={({pressed}) => [s.export, (pressed || busy) && {opacity: .55}]}><T style={s.exportText}>Export</T></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Activity settings" onPress={onOptions} style={s.options}><Art name="more"/></Pressable>
+      </View>
     </View>
     <T style={s.subtitle}>The moments that make up your day.</T>
     <View style={s.search}>
       <Art name="search"/>
-      <TextInput accessibilityLabel="Search activities" placeholder="Search activities" placeholderTextColor="#98989F" selectionColor={colors.orange} value={query} onChangeText={onQueryChange} style={s.searchInput}/>
+      <TextInput accessibilityLabel="Search activities" placeholder="Search activities" placeholderTextColor="#98989F" selectionColor={colors.orange} value={query} onChangeText={value => {setSwiped(null);onQueryChange(value);}} style={s.searchInput}/>
       {!!query && <Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => onQueryChange('')} style={s.clear}><T style={s.clearText}>×</T></Pressable>}
     </View>
 
@@ -48,26 +55,28 @@ export default function ActivitiesPage({ state, today, query, onQueryChange, onE
             const time = new Date(entry.createdAt).toLocaleTimeString(undefined, {hour:'numeric', minute:'2-digit'});
             return <React.Fragment key={entry.id}>
               {index > 0 && <View style={s.divider}/>}
-              <Pressable accessibilityRole="button" accessibilityLabel={`Edit ${entry.title}`} onPress={() => onEdit(entry.id)} style={({pressed}) => [s.row, pressed && {backgroundColor:'#292929'}]}>
+              <SwipeActivityRow name={entry.title} open={swiped === entry.id} style={s.row}
+                onOpenChange={open => setSwiped(current => open ? entry.id : current === entry.id ? null : current)}
+                onEdit={() => {setSwiped(null);onEdit(entry.id);}} onDelete={() => {setSwiped(null);onDelete(entry.id);}}>
                 <View style={[s.marker, {backgroundColor:categories.find(c => c.name === details.category)?.color}]}/>
                 <View style={s.details}>
                   <T numberOfLines={2} style={s.activityTitle}>{entry.title}</T>
                   <T style={s.metadata}>{details.category} · {time}</T>
                 </View>
                 <T style={s.duration}>{shortDuration(elapsedMilliseconds(entry, entry.savedAt))}</T>
-              </Pressable>
+              </SwipeActivityRow>
             </React.Fragment>;
           })}
         </View>
       </View>)}
       {groups.length === 0 && <T style={s.empty}>{query.trim() ? 'No activities match your search.' : 'No activities logged yet. Start tracking or add a past activity.'}</T>}
     </View>
-    <View style={{marginTop:24,alignItems:'flex-start'}}><Button secondary title="Add past activity" onPress={onAdd}/><Button secondary title="Manage activities" onPress={onOptions}/></View>
+    <View style={{marginTop:24,alignItems:'flex-start'}}><Button secondary title="Add past activity" labelStyle={{fontFamily:fonts.regular}} onPress={onAdd}/><Button secondary title="Manage activities" onPress={onManage}/></View>
   </View>;
 }
 
 const s = StyleSheet.create({
-  optionsRow:{alignItems:'flex-end',paddingTop:4},
+  headerActions:{flexDirection:'row',alignItems:'center',gap:4},
   options:{width:44,height:44,alignItems:'center',justifyContent:'center'},
   headingRow:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginTop:0},
   title:{fontSize:32,lineHeight:40,fontFamily:fonts.bold,color:'#F5F5F7'},
