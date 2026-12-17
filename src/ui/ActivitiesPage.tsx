@@ -15,7 +15,6 @@ type Props = {
   onDelete: (id: string) => void;
   onExport: () => void;
   onOptions: () => void;
-  onManage: () => void;
   onAdd: () => void;
   busy: boolean;
   error: string;
@@ -27,7 +26,7 @@ function dateHeading(day: Date, today: Date) {
   return `${weekday}, ${month} ${day.getDate()}, ${day.getFullYear()}`;
 }
 
-export default function ActivitiesPage({ state, today, query, onQueryChange, onEdit, onDelete, onExport, onOptions, onManage, onAdd, busy, error }: Props) {
+export default function ActivitiesPage({ state, today, query, onQueryChange, onEdit, onDelete, onExport, onOptions, onAdd, busy, error }: Props) {
   const groups = useMemo(() => activityGroups(state, query), [state, query]);
   const [swiped, setSwiped] = useState<string | null>(null);
   return <View style={{paddingTop:48}}>
@@ -71,7 +70,7 @@ export default function ActivitiesPage({ state, today, query, onQueryChange, onE
       </View>)}
       {groups.length === 0 && <T style={s.empty}>{query.trim() ? 'No activities match your search.' : 'No activities logged yet. Start tracking or add a past activity.'}</T>}
     </View>
-    <View style={{marginTop:24,alignItems:'flex-start'}}><Button secondary title="Add past activity" labelStyle={{fontFamily:fonts.regular}} onPress={onAdd}/><Button secondary title="Manage activities" onPress={onManage}/></View>
+    <View style={{marginTop:24,alignItems:'flex-start'}}><Button secondary title="Add past activity" labelStyle={{fontFamily:fonts.regular}} onPress={onAdd}/></View>
   </View>;
 }
 
